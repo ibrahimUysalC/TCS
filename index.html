@@ -1,0 +1,3066 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TCS — Turkish Code Studio | Çok Dilli Online IDE & Geliştirici Sosyal Ağı</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        zinc: {
+                            850: '#1f1f23',
+                            925: '#121215',
+                            950: '#09090b',
+                        },
+                        tcs: {
+                            gold: '#f3b562',
+                            steel: '#dce2e8',
+                            slate: '#7c9eb8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #09090b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+
+        .feed-container {
+            scroll-snap-type: y mandatory;
+            scroll-behavior: smooth;
+        }
+        .feed-item {
+            scroll-snap-align: start;
+            scroll-snap-stop: always;
+        }
+
+        .code-textarea {
+            tab-size: 2;
+            -moz-tab-size: 2;
+            line-height: 1.65;
+        }
+        .line-numbers {
+            line-height: 1.65;
+            user-select: none;
+        }
+
+        .glass {
+            background: rgba(18, 18, 21, 0.84);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .glass-light {
+            background: rgba(24, 24, 28, 0.82);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        @keyframes heartPop {
+            0% { transform: scale(1); }
+            45% { transform: scale(1.38); }
+            100% { transform: scale(1); }
+        }
+        .animate-heart {
+            animation: heartPop 0.32s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-zinc-950 text-zinc-100 font-sans antialiased overflow-hidden h-screen flex flex-col md:flex-row selection:bg-amber-500/30 selection:text-amber-200">
+
+    <!-- ==================== SOL / ALT NAVİGASYON ÇUBUĞU ==================== -->
+    <nav class="order-2 md:order-1 w-full md:w-20 lg:w-64 bg-zinc-925 border-t md:border-t-0 md:border-r border-zinc-800/90 flex md:flex-col justify-between items-center md:items-stretch py-2 px-4 md:py-5 md:px-3.5 z-40 shrink-0">
+        <!-- TCS Marka ve Özel Geometrik SVG Logo -->
+        <div onclick="switchView('feed')" class="cursor-pointer hidden md:flex items-center gap-3 px-2 mb-6 group">
+            <div class="w-11 h-12 rounded-xl bg-[#7c9eb8]/25 border border-[#f3b562]/45 flex items-center justify-center shadow-lg shadow-amber-500/10 group-hover:border-[#f3b562] transition shrink-0 p-1.5">
+                <svg viewBox="0 0 64 116" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="TCS Logo">
+                    <line x1="31" y1="0" x2="31" y2="116" stroke="#5c82a3" stroke-width="2" opacity="0.65"/>
+                    <line x1="0" y1="62" x2="64" y2="62" stroke="#5c82a3" stroke-width="2" opacity="0.65"/>
+                    <rect x="11" y="7" width="20" height="20" fill="#dce2e8" stroke="#f3b562" stroke-width="3.2"/>
+                    <path d="M11 45 H53 V62 H31 V94 H53 V111 H11 Z" fill="#dce2e8" stroke="#f3b562" stroke-width="3.2" stroke-linejoin="miter"/>
+                    <circle cx="31" cy="62" r="5.5" fill="#dce2e8" stroke="#18181b" stroke-width="2.4"/>
+                    <circle cx="31" cy="62" r="1.8" fill="#18181b"/>
+                </svg>
+            </div>
+            <div class="hidden lg:block min-w-0">
+                <div class="flex items-center gap-1.5">
+                    <span class="font-extrabold text-xl tracking-tight text-white">TCS</span>
+                    <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#f3b562]/15 text-[#f3b562] border border-[#f3b562]/30 font-bold">LIVE</span>
+                </div>
+                <span class="block text-[11px] text-zinc-400 font-medium truncate">Turkish Code Studio</span>
+            </div>
+        </div>
+
+        <!-- Menü Butonları -->
+        <div class="flex md:flex-col justify-around md:justify-start w-full gap-1.5">
+            <button onclick="switchView('feed')" id="nav-feed" class="nav-btn flex items-center justify-center lg:justify-start gap-3.5 px-4 py-3 rounded-xl font-medium text-sm transition-all bg-zinc-800/90 text-white border border-zinc-700/60 shadow-sm">
+                <i data-lucide="compass" class="w-5 h-5 text-[#f3b562]"></i>
+                <span class="hidden lg:inline">Keşfet</span>
+            </button>
+
+            <button onclick="switchView('studio')" id="nav-studio" class="nav-btn flex items-center justify-center lg:justify-start gap-3.5 px-4 py-3 rounded-xl font-medium text-sm text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 transition-all border border-transparent">
+                <i data-lucide="terminal" class="w-5 h-5 text-cyan-400"></i>
+                <span class="hidden lg:inline">Stüdyo (IDE)</span>
+            </button>
+
+            <button onclick="switchView('profile')" id="nav-profile" class="nav-btn flex items-center justify-center lg:justify-start gap-3.5 px-4 py-3 rounded-xl font-medium text-sm text-zinc-400 hover:text-zinc-100 hover:bg-zinc-900 transition-all border border-transparent">
+                <i data-lucide="user" class="w-5 h-5 text-emerald-400"></i>
+                <span class="hidden lg:inline">Profilim</span>
+            </button>
+
+            <button onclick="openAboutModal()" class="flex items-center justify-center lg:justify-start gap-3.5 px-4 py-3 rounded-xl font-medium text-sm text-zinc-400 hover:text-[#f3b562] hover:bg-zinc-900 transition-all border border-transparent">
+                <i data-lucide="info" class="w-5 h-5 text-sky-400"></i>
+                <span class="hidden lg:inline">Hakkımızda</span>
+            </button>
+        </div>
+
+        <!-- Alt Hızlı Oluştur & Aktif Kullanıcı Durumu -->
+        <div class="hidden md:flex flex-col gap-3 mt-auto pt-4 border-t border-zinc-800/80">
+            <button onclick="openFreshStudio()" class="w-full py-3 px-3 rounded-xl bg-gradient-to-r from-[#f3b562] to-amber-500 hover:from-amber-400 hover:to-amber-500 text-zinc-950 font-bold text-sm flex items-center justify-center gap-2 shadow-lg shadow-amber-500/15 transition-all active:scale-95">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span class="hidden lg:inline">Yeni Kod Yaz</span>
+            </button>
+
+            <div onclick="switchView('profile')" class="cursor-pointer hidden lg:flex items-center gap-2.5 px-2.5 py-2 rounded-xl bg-zinc-900/80 hover:bg-zinc-900 border border-zinc-800/80 transition">
+                <div id="nav-user-avatar-wrap" class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs text-zinc-950 shrink-0" style="background-color: #f3b562;">TG</div>
+                <div class="overflow-hidden flex-1">
+                    <p id="nav-user-handle" class="text-xs font-semibold text-zinc-200 truncate">@tcs_gelistirici</p>
+                    <p id="online-sync-status" class="text-[10px] text-emerald-400 flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse"></span>
+                        <span id="online-sync-label">Canlı Mod Aktif</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ==================== ANA İÇERİK ALANI ==================== -->
+    <main class="order-1 md:order-2 flex-1 h-[calc(100vh-60px)] md:h-screen relative overflow-hidden bg-zinc-950">
+
+        <!-- ==================== 1. GÖRÜNÜM: KEŞFET (KAYDIRMALI AKIŞ) ==================== -->
+        <section id="view-feed" class="w-full h-full flex flex-col items-center justify-center relative">
+            <!-- Üst Bilgi ve Dil Filtresi Barı -->
+            <div class="absolute top-3.5 left-0 right-0 z-30 pointer-events-none flex justify-between items-center px-3 md:px-7 gap-2">
+                <div class="flex items-center gap-2 pointer-events-auto glass px-3 py-1.5 rounded-full border border-zinc-800/90">
+                    <svg viewBox="0 0 64 116" class="w-3.5 h-5 md:hidden" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="11" y="7" width="20" height="20" fill="#dce2e8" stroke="#f3b562" stroke-width="4"/>
+                        <path d="M11 45 H53 V62 H31 V94 H53 V111 H11 Z" fill="#dce2e8" stroke="#f3b562" stroke-width="4"/>
+                        <circle cx="31" cy="62" r="5" fill="#dce2e8" stroke="#18181b" stroke-width="2.5"/>
+                    </svg>
+                    <span class="text-xs font-bold text-white tracking-tight">TCS Akış</span>
+                    <span class="text-zinc-600">|</span>
+                    <select id="feed-lang-filter" onchange="renderFeed()" class="bg-transparent text-xs font-semibold text-[#f3b562] outline-none cursor-pointer">
+                        <option value="all" class="bg-zinc-900 text-white">Tüm Diller & Alanlar</option>
+                        <option value="recommended" class="bg-zinc-900 text-amber-300">✨ Sana Özel Öneriler</option>
+                        <option value="video" class="bg-zinc-900 text-rose-400">🎬 Videolar</option>
+                        <option value="web" class="bg-zinc-900 text-white">Web (Grafik / Oyun / Müzik)</option>
+                        <option value="javascript" class="bg-zinc-900 text-white">JavaScript</option>
+                        <option value="python" class="bg-zinc-900 text-white">Python</option>
+                        <option value="cpp" class="bg-zinc-900 text-white">C++</option>
+                        <option value="c" class="bg-zinc-900 text-white">C</option>
+                        <option value="java" class="bg-zinc-900 text-white">Java</option>
+                    </select>
+                </div>
+
+                <!-- Sağ Üst: Hakkımızda & Yukarı/Aşağı Kaydırma -->
+                <div class="flex items-center gap-2 pointer-events-auto">
+                    <button onclick="openAboutModal()" title="Hakkımızda" class="md:hidden px-3 py-2 rounded-full glass border border-[#f3b562]/40 text-[#f3b562] text-xs font-bold flex items-center gap-1">
+                        <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                        <span>Hakkımızda</span>
+                    </button>
+                    <button onclick="scrollFeed(-1)" title="Önceki Gönderi" class="p-2.5 rounded-full glass border border-zinc-700/70 text-zinc-300 hover:text-white hover:bg-zinc-800 transition active:scale-90">
+                        <i data-lucide="chevron-up" class="w-4 h-4"></i>
+                    </button>
+                    <button onclick="scrollFeed(1)" title="Sonraki Gönderi" class="p-2.5 rounded-full glass border border-zinc-700/70 text-zinc-300 hover:text-white hover:bg-zinc-800 transition active:scale-90">
+                        <i data-lucide="chevron-down" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kaydırılabilir Kart Listesi -->
+            <div id="feed-list" class="feed-container w-full h-full overflow-y-scroll">
+                <!-- Kartlar JS ile dinamik oluşturulacak -->
+            </div>
+        </section>
+
+        <!-- ==================== 2. GÖRÜNÜM: STÜDYO (ÇOK DİLLİ ONLINE IDE) ==================== -->
+        <section id="view-studio" class="hidden w-full h-full flex flex-col bg-zinc-950">
+            <!-- Remix Bilgi Şeridi -->
+            <div id="remix-banner" class="hidden bg-gradient-to-r from-amber-950/70 via-zinc-900 to-zinc-900 border-b border-[#f3b562]/30 px-4 py-2 flex items-center justify-between text-xs text-amber-200 shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="git-fork" class="w-4 h-4 text-[#f3b562] shrink-0"></i>
+                    <span id="remix-banner-text" class="font-medium">'Proje Adı' (@kullanici) kodundan Remixleniyor</span>
+                </div>
+                <button onclick="clearRemixSource()" class="text-zinc-400 hover:text-white px-2.5 py-0.5 rounded bg-zinc-900 border border-zinc-700 text-[11px]">
+                    Bağlantıyı Kaldır
+                </button>
+            </div>
+
+            <!-- Stüdyo Üst Araç Çubuğu -->
+            <header class="min-h-14 border-b border-zinc-800/90 bg-zinc-925 px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2.5 shrink-0">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <div class="flex items-center gap-2">
+                        <svg viewBox="0 0 64 116" class="w-4 h-6 shrink-0" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="11" y="7" width="20" height="20" fill="#dce2e8" stroke="#f3b562" stroke-width="4"/>
+                            <path d="M11 45 H53 V62 H31 V94 H53 V111 H11 Z" fill="#dce2e8" stroke="#f3b562" stroke-width="4"/>
+                            <circle cx="31" cy="62" r="5" fill="#dce2e8" stroke="#18181b" stroke-width="2.5"/>
+                        </svg>
+                        <span class="font-bold text-sm text-white hidden sm:inline">TCS Stüdyo</span>
+                    </div>
+
+                    <!-- Programlama Dili Seçici -->
+                    <div class="relative">
+                        <select id="language-selector" onchange="changeStudioLanguage(this.value)"
+                            class="bg-zinc-900 hover:bg-zinc-800 text-white border border-zinc-700 focus:border-[#f3b562] rounded-xl px-3 py-1.5 text-xs font-mono font-semibold outline-none cursor-pointer transition">
+                            <option value="web">🌐 Web (HTML/CSS/JS)</option>
+                            <option value="javascript">🟨 JavaScript (Node/ES)</option>
+                            <option value="python">🐍 Python 3 (Pyodide)</option>
+                            <option value="cpp">⚡ C++ (GCC 10.2)</option>
+                            <option value="c">🔧 C (GCC 10.2)</option>
+                            <option value="java">☕ Java (OpenJDK 15)</option>
+                        </select>
+                    </div>
+
+                    <!-- Kütüphane Ekle Butonu -->
+                    <button onclick="openLibraryModal()" class="px-3 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-[#f3b562] border border-[#f3b562]/30 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+                        <i data-lucide="package-plus" class="w-3.5 h-3.5"></i>
+                        <span>Kütüphane Ekle</span>
+                        <span id="active-lib-count" class="hidden px-1.5 py-0.2 rounded-full bg-[#f3b562] text-zinc-950 text-[10px] font-extrabold">0</span>
+                    </button>
+                </div>
+
+                <!-- Sağ Aksiyon Butonları -->
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="resetCurrentLanguageTemplate()" title="Varsayılan şablona dön" class="px-2.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200 text-xs font-medium flex items-center gap-1.5 border border-zinc-800 transition">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span class="hidden md:inline">Şablon</span>
+                    </button>
+
+                    <button onclick="loadErrorDemo()" title="Seçili dilde hata yakalamayı test et" class="px-2.5 py-1.5 rounded-xl bg-rose-950/50 hover:bg-rose-900/60 text-rose-300 border border-rose-500/30 text-xs font-semibold flex items-center gap-1.5 transition active:scale-95">
+                        <i data-lucide="bug" class="w-3.5 h-3.5 text-rose-400"></i>
+                        <span class="hidden sm:inline">Hata Testi</span>
+                    </button>
+
+                    <button onclick="executeStudioCode()" id="run-code-btn" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-emerald-600/20 transition active:scale-95">
+                        <i data-lucide="play" class="w-3.5 h-3.5 fill-white"></i>
+                        <span>Çalıştır</span>
+                    </button>
+
+                    <button onclick="openPublishModal()" class="px-4 py-1.5 rounded-xl bg-gradient-to-r from-[#f3b562] to-amber-500 hover:from-amber-400 hover:to-amber-500 text-zinc-950 text-xs font-bold flex items-center gap-1.5 shadow-lg shadow-amber-500/20 transition active:scale-95">
+                        <i data-lucide="rocket" class="w-3.5 h-3.5"></i>
+                        <span>Akışta Yayınla</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Bölünmüş Çalışma Alanı: Sol Editör / Sağ Çıktı & Terminal -->
+            <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+                <!-- Sol Panel: Kod Editörü -->
+                <div class="w-full lg:w-1/2 h-1/2 lg:h-full flex flex-col border-b lg:border-b-0 lg:border-r border-zinc-800 bg-zinc-925">
+                    <!-- Dosya Sekmeleri -->
+                    <div class="flex items-center justify-between px-3 py-2 border-b border-zinc-800/80 bg-zinc-950/70">
+                        <div id="web-subtabs" class="flex items-center gap-1.5">
+                            <button onclick="switchWebSubtab('html')" id="wtab-html" class="px-3 py-1 rounded-lg text-xs font-mono font-semibold bg-zinc-800 text-orange-400 border border-zinc-700/70 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-orange-500"></span> index.html
+                            </button>
+                            <button onclick="switchWebSubtab('css')" id="wtab-css" class="px-3 py-1 rounded-lg text-xs font-mono font-semibold text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900 border border-transparent flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-cyan-400"></span> style.css
+                            </button>
+                            <button onclick="switchWebSubtab('js')" id="wtab-js" class="px-3 py-1 rounded-lg text-xs font-mono font-semibold text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900 border border-transparent flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-yellow-400"></span> app.js
+                            </button>
+                        </div>
+
+                        <div id="single-file-tab" class="hidden flex items-center gap-2 px-3 py-1 rounded-lg bg-zinc-800/90 border border-zinc-700/60 text-xs font-mono text-zinc-200">
+                            <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-[#f3b562]"></i>
+                            <span id="single-filename">main.py</span>
+                        </div>
+
+                        <div class="flex items-center gap-3 text-[11px] font-mono text-zinc-500">
+                            <span id="cursor-pos">Satır 1, Sütun 1</span>
+                        </div>
+                    </div>
+
+                    <!-- Kod Editörü Alanı -->
+                    <div class="relative flex-1 flex overflow-hidden font-mono text-xs sm:text-sm bg-[#0c0c0f]">
+                        <div id="line-numbers" class="line-numbers py-4 px-3 text-right text-zinc-600 bg-zinc-950/60 border-r border-zinc-800/60 select-none overflow-hidden w-12 shrink-0">1</div>
+                        <textarea id="code-input" spellcheck="false"
+                            oninput="handleEditorInput()"
+                            onscroll="syncEditorScroll()"
+                            onkeyup="updateCursorPosition()"
+                            onclick="updateCursorPosition()"
+                            onkeydown="handleEditorKeydown(event)"
+                            class="code-textarea flex-1 bg-transparent text-zinc-100 p-4 outline-none resize-none overflow-auto whitespace-pre"></textarea>
+                    </div>
+                </div>
+
+                <!-- Sağ Panel: Canlı Önizleme + Geliştirici Terminali -->
+                <div class="w-full lg:w-1/2 h-1/2 lg:h-full flex flex-col bg-zinc-950 overflow-hidden">
+                    <!-- Web Canlı Önizleme Penceresi -->
+                    <div id="web-preview-wrapper" class="flex-1 flex flex-col min-h-0 border-b border-zinc-800">
+                        <div class="px-4 py-2 border-b border-zinc-800/80 bg-zinc-900/60 flex items-center justify-between shrink-0">
+                            <div class="flex items-center gap-2">
+                                <div class="flex gap-1.5">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-500/80"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500/80"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                                </div>
+                                <span class="text-xs font-medium text-zinc-300 ml-1">Canlı Web Önizleme</span>
+                            </div>
+                            <label class="flex items-center gap-1.5 text-[11px] text-zinc-400 cursor-pointer select-none">
+                                <input type="checkbox" id="auto-run-web" checked class="accent-[#f3b562] rounded">
+                                <span>Canlı Yenile</span>
+                            </label>
+                        </div>
+                        <div class="flex-1 relative bg-black">
+                            <iframe id="studio-preview" sandbox="allow-scripts" class="w-full h-full border-0"></iframe>
+                        </div>
+                    </div>
+
+                    <!-- Geliştirici Terminali / Derleyici Çıktısı -->
+                    <div id="terminal-wrapper" class="h-44 flex flex-col bg-[#08080a] shrink-0 transition-all">
+                        <div class="px-4 py-2 border-b border-zinc-800/90 bg-zinc-925 flex items-center justify-between shrink-0">
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-xs font-mono font-bold text-zinc-200 flex items-center gap-1.5">
+                                    <i data-lucide="terminal-square" class="w-4 h-4 text-[#f3b562]"></i>
+                                    <span>TCS Terminal</span>
+                                </span>
+                                <span id="exec-status-badge" class="px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-zinc-800 text-zinc-400 border border-zinc-700/70">
+                                    HAZIR
+                                </span>
+                                <span id="exec-time-badge" class="hidden text-[10px] font-mono text-zinc-500">0 ms</span>
+                            </div>
+                            <button onclick="clearTerminal()" class="text-xs text-zinc-400 hover:text-white flex items-center gap-1 px-2 py-0.5 rounded hover:bg-zinc-800 transition">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>Temizle</span>
+                            </button>
+                        </div>
+                        <div id="terminal-output" class="flex-1 p-4 font-mono text-xs overflow-y-auto space-y-1.5 leading-relaxed">
+                            <div class="text-zinc-500">TCS Çok Dilli Çalıştırma Ortamına Hoş Geldiniz. Kodu çalıştırmak için <span class="text-emerald-400 font-semibold">Çalıştır</span> butonuna basın veya <kbd class="px-1.5 py-0.5 bg-zinc-900 border border-zinc-700 rounded text-[10px]">Ctrl + Enter</kbd> kullanın.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. GÖRÜNÜM: PROFİLİM (TAM ÖZELLEŞTİRİLEBİLİR & GERÇEK İSTATİSTİKLER) ==================== -->
+        <section id="view-profile" class="hidden w-full h-full overflow-y-auto bg-zinc-950 p-4 sm:p-8">
+            <div class="max-w-5xl mx-auto space-y-7 pb-14">
+                <!-- Profil Üst Kartı -->
+                <div class="rounded-2xl bg-zinc-925 border border-zinc-800/90 p-6 sm:p-8 relative overflow-hidden">
+                    <div id="profile-banner-bg" class="absolute inset-x-0 top-0 h-28 bg-gradient-to-r from-[#7c9eb8]/30 via-[#f3b562]/20 to-zinc-900"></div>
+
+                    <div class="relative flex flex-col lg:flex-row items-start lg:items-end justify-between gap-6 pt-6">
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5 w-full">
+                            <!-- Özelleştirilebilir Avatar -->
+                            <div class="relative shrink-0">
+                                <div id="profile-avatar-box" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl border-4 border-zinc-925 shadow-xl flex items-center justify-center font-extrabold text-2xl sm:text-3xl text-zinc-950 select-none" style="background-color: #f3b562;">
+                                    TG
+                                </div>
+                                <div title="TCS Geliştirici" class="absolute -bottom-2 -right-2 w-8 h-9 rounded-lg bg-zinc-950 border border-[#f3b562] p-1 shadow-lg">
+                                    <svg viewBox="0 0 64 116" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <rect x="11" y="7" width="20" height="20" fill="#dce2e8" stroke="#f3b562" stroke-width="4"/>
+                                        <path d="M11 45 H53 V62 H31 V94 H53 V111 H11 Z" fill="#dce2e8" stroke="#f3b562" stroke-width="4"/>
+                                        <circle cx="31" cy="62" r="5" fill="#dce2e8" stroke="#18181b" stroke-width="2.5"/>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center gap-2.5 flex-wrap">
+                                    <h1 id="profile-display-name" class="text-xl sm:text-2xl font-bold text-white">TCS Geliştiricisi</h1>
+                                    <span id="profile-role-badge" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#f3b562]/15 text-[#f3b562] border border-[#f3b562]/30">Full-Stack Geliştirici</span>
+                                </div>
+                                <p id="profile-username-text" class="text-sm text-zinc-400 font-mono mt-0.5">@tcs_gelistirici</p>
+
+                                <!-- Profil Bilgileri & Sosyal Medya Linkleri Görünümü -->
+                                <div id="profile-info-display" class="mt-3 space-y-3">
+                                    <p id="profile-bio-text" class="text-sm text-zinc-300 max-w-2xl leading-relaxed"></p>
+                                    <!-- Sosyal Medya Bağlantı Rozetleri (Instagram, GitHub, X, Web) -->
+                                    <div id="profile-social-links" class="flex flex-wrap items-center gap-2"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
+                            <button onclick="openAccountModal()" class="px-4 py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-sm font-semibold text-cyan-300 border border-cyan-500/30 flex items-center gap-2 transition">
+                                <i data-lucide="user-plus" class="w-4 h-4"></i> Hesap Değiştir / Yeni
+                            </button>
+                            <button onclick="toggleProfileEdit(true)" id="edit-profile-open-btn" class="px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-sm font-semibold text-white border border-zinc-700 flex items-center gap-2 transition">
+                                <i data-lucide="sliders-horizontal" class="w-4 h-4 text-[#f3b562]"></i> Profili Özelleştir
+                            </button>
+                            <button onclick="openFreshStudio()" class="px-4 py-2.5 rounded-xl bg-[#f3b562] hover:bg-amber-400 text-sm font-bold text-zinc-950 flex items-center gap-2 transition shadow-lg shadow-amber-500/15">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Kod Yaz
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tam Kapsamlı Profil Düzenleme Formu -->
+                    <div id="profile-info-edit" class="hidden mt-6 pt-6 border-t border-zinc-800 space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i data-lucide="user-cog" class="w-4 h-4 text-[#f3b562]"></i>
+                                <span>Profil & Sosyal Medya Hesaplarını Düzenle</span>
+                            </h3>
+                            <button onclick="toggleProfileEdit(false)" class="text-xs text-zinc-400 hover:text-white">Kapat ✕</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="text-[11px] text-zinc-400 block mb-1">Görünen Ad Soyad</label>
+                                <input id="edit-display-name" type="text" maxlength="32" class="w-full bg-zinc-900 border border-zinc-700 focus:border-[#f3b562] rounded-xl px-3 py-2 text-xs text-white outline-none">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-zinc-400 block mb-1">Kullanıcı Adı (@)</label>
+                                <input id="edit-username" type="text" maxlength="24" class="w-full bg-zinc-900 border border-zinc-700 focus:border-[#f3b562] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-zinc-400 block mb-1">Uzmanlık Unvanı</label>
+                                <input id="edit-role" type="text" maxlength="28" placeholder="Örn: Python & AI Geliştirici" class="w-full bg-zinc-900 border border-zinc-700 focus:border-[#f3b562] rounded-xl px-3 py-2 text-xs text-white outline-none">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="text-[11px] text-zinc-400 block mb-1">Biyografi</label>
+                            <textarea id="edit-bio" rows="2" maxlength="180" class="w-full bg-zinc-900 border border-zinc-700 focus:border-[#f3b562] rounded-xl px-3 py-2 text-xs text-white outline-none resize-none"></textarea>
+                        </div>
+
+                        <!-- Sosyal Medya Bağlantıları -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                            <div>
+                                <label class="text-[11px] text-pink-400 font-semibold block mb-1">Instagram Kullanıcı Adı</label>
+                                <input id="edit-instagram" type="text" placeholder="kullaniciadi" class="w-full bg-zinc-900 border border-zinc-700 focus:border-pink-400 rounded-xl px-3 py-2 text-xs text-white font-mono outline-none">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-zinc-300 font-semibold block mb-1">GitHub Kullanıcı Adı</label>
+                                <input id="edit-github" type="text" placeholder="github-hesabi" class="w-full bg-zinc-900 border border-zinc-700 focus:border-zinc-400 rounded-xl px-3 py-2 text-xs text-white font-mono outline-none">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-sky-400 font-semibold block mb-1">X (Twitter) Kullanıcı Adı</label>
+                                <input id="edit-twitter" type="text" placeholder="x_hesabi" class="w-full bg-zinc-900 border border-zinc-700 focus:border-sky-400 rounded-xl px-3 py-2 text-xs text-white font-mono outline-none">
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-emerald-400 font-semibold block mb-1">Kişisel Web Sitesi</label>
+                                <input id="edit-website" type="text" placeholder="https://siteniz.com" class="w-full bg-zinc-900 border border-zinc-700 focus:border-emerald-400 rounded-xl px-3 py-2 text-xs text-white font-mono outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Avatar Renk Seçimi -->
+                        <div class="flex flex-wrap items-center justify-between gap-4 pt-1">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs text-zinc-400">Avatar Rengi:</span>
+                                <button type="button" onclick="selectAvatarColor('#f3b562')" class="w-6 h-6 rounded-full border-2 border-white/40" style="background:#f3b562"></button>
+                                <button type="button" onclick="selectAvatarColor('#38bdf8')" class="w-6 h-6 rounded-full border-2 border-white/40" style="background:#38bdf8"></button>
+                                <button type="button" onclick="selectAvatarColor('#34d399')" class="w-6 h-6 rounded-full border-2 border-white/40" style="background:#34d399"></button>
+                                <button type="button" onclick="selectAvatarColor('#f472b6')" class="w-6 h-6 rounded-full border-2 border-white/40" style="background:#f472b6"></button>
+                                <button type="button" onclick="selectAvatarColor('#a78bfa')" class="w-6 h-6 rounded-full border-2 border-white/40" style="background:#a78bfa"></button>
+                                <button type="button" onclick="selectAvatarColor('#fb7185')" class="w-6 h-6 rounded-full border-2 border-white/40" style="background:#fb7185"></button>
+                            </div>
+
+                            <div class="flex gap-2">
+                                <button type="button" onclick="toggleProfileEdit(false)" class="px-4 py-2 rounded-xl bg-zinc-800 text-zinc-300 text-xs font-semibold">Vazgeç</button>
+                                <button type="button" onclick="saveProfileDetails()" class="px-5 py-2 rounded-xl bg-[#f3b562] hover:bg-amber-400 text-zinc-950 text-xs font-bold">Değişiklikleri Kaydet</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Gerçek Etkileşim Sayaçları (0'dan başlar, gerçek aksiyonlarla artar) -->
+                    <div class="grid grid-cols-3 gap-3 sm:gap-4 mt-7 pt-6 border-t border-zinc-800/80 max-w-xl">
+                        <div class="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5">
+                            <span id="stat-followers" class="block text-xl sm:text-2xl font-extrabold text-white">0</span>
+                            <span class="text-xs text-zinc-400">Takipçi</span>
+                        </div>
+                        <button onclick="openFollowingListModal()" class="text-left bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800/80 hover:border-[#f3b562]/40 rounded-xl p-3.5 transition">
+                            <span id="stat-following" class="block text-xl sm:text-2xl font-extrabold text-[#f3b562]">0</span>
+                            <span class="text-xs text-zinc-400 flex items-center gap-1">Takip Edilen <i data-lucide="external-link" class="w-3 h-3"></i></span>
+                        </button>
+                        <div class="bg-zinc-900/60 border border-zinc-800/80 rounded-xl p-3.5">
+                            <span id="stat-likes" class="block text-xl sm:text-2xl font-extrabold text-rose-400">0</span>
+                            <span class="text-xs text-zinc-400">Alınan Beğeni</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sekmeler: Paylaşımlarım & Beğendiklerim -->
+                <div>
+                    <div class="flex items-center gap-2 border-b border-zinc-800 pb-3 mb-5">
+                        <button onclick="switchProfileTab('mine')" id="ptab-mine" class="px-4 py-2 rounded-xl text-xs font-bold bg-zinc-800 text-white border border-zinc-700/70 flex items-center gap-2">
+                            <i data-lucide="layers" class="w-4 h-4 text-[#f3b562]"></i>
+                            <span>Paylaşımlarım (<span id="count-mine">0</span>)</span>
+                        </button>
+                        <button onclick="switchProfileTab('liked')" id="ptab-liked" class="px-4 py-2 rounded-xl text-xs font-bold text-zinc-400 hover:text-white hover:bg-zinc-900 border border-transparent flex items-center gap-2">
+                            <i data-lucide="heart" class="w-4 h-4 text-rose-400"></i>
+                            <span>Beğendiklerim (<span id="count-liked">0</span>)</span>
+                        </button>
+                    </div>
+                    <div id="profile-projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                        <!-- Proje kartları JS ile dolacak -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==================== MODALLAR & ÇEKMECELER ==================== -->
+    <!-- Geliştirici Profili İnceleme Çekmecesi (Örn: grafik_yz) -->
+    <div id="developer-drawer" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex justify-end">
+        <div class="bg-zinc-925 border-l border-zinc-800 w-full max-w-md h-full flex flex-col shadow-2xl">
+            <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
+                <h3 class="font-bold text-sm text-white flex items-center gap-2">
+                    <i data-lucide="user-search" class="w-4 h-4 text-[#f3b562]"></i>
+                    <span>Geliştirici Profili & Kodları</span>
+                </h3>
+                <button onclick="closeOverlay('developer-drawer')" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div id="developer-drawer-body" class="flex-1 p-5 overflow-y-auto space-y-5"></div>
+        </div>
+    </div>
+
+    <!-- Yeni Hesap Açma / Hesap Değiştirme Modalı -->
+    <div id="account-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-zinc-925 border border-zinc-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="users" class="w-5 h-5 text-cyan-400"></i>
+                    <span>Hesaplar & Yeni Hesap Aç</span>
+                </h3>
+                <button onclick="closeOverlay('account-modal')" class="p-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Kayıtlı Hesapların</p>
+                <div id="account-list" class="space-y-2 max-h-40 overflow-y-auto"></div>
+            </div>
+
+            <form onsubmit="createNewAccount(event)" class="pt-3 border-t border-zinc-800 space-y-3">
+                <p class="text-xs font-bold text-[#f3b562]">+ Yeni Hesap Oluştur</p>
+                <input id="new-acc-name" type="text" required maxlength="32" placeholder="Ad Soyad (Örn: İbrahim Uysal)" class="w-full bg-zinc-900 border border-zinc-700 focus:border-[#f3b562] rounded-xl px-3 py-2 text-xs text-white outline-none">
+                <input id="new-acc-username" type="text" required maxlength="24" placeholder="Kullanıcı adı (Örn: ibrahim_dev)" class="w-full bg-zinc-900 border border-zinc-700 focus:border-[#f3b562] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none">
+                <input id="new-acc-role" type="text" maxlength="28" placeholder="İlgi Alanı (Örn: Robotik & Python)" class="w-full bg-zinc-900 border border-zinc-700 focus:border-[#f3b562] rounded-xl px-3 py-2 text-xs text-white outline-none">
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-[#f3b562] hover:bg-amber-400 text-zinc-950 text-xs font-bold transition">
+                    Hesabı Oluştur & Geçiş Yap
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 3. Hakkımızda / Geliştirici Özgeçmişi Modalı -->
+    <div id="about-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-zinc-925 border border-zinc-800 rounded-2xl w-full max-w-2xl p-6 shadow-2xl space-y-5 max-h-[88vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-zinc-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-[#f3b562]/15 border border-[#f3b562]/40 flex items-center justify-center text-[#f3b562]">
+                        <i data-lucide="user-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Hakkımızda</h3>
+                        <p class="text-xs text-zinc-400">TCS — Turkish Code Studio Geliştiricisi</p>
+                    </div>
+                </div>
+                <button onclick="closeOverlay('about-modal')" class="p-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white transition">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Temel Bilgiler -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-[#f3b562] mb-1">Şehir</span>
+                    <span class="text-zinc-200 font-medium">Ankara / Batıkent</span>
+                </div>
+                <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-[#f3b562] mb-1">Eğitim Durumu</span>
+                    <span class="text-zinc-200 font-medium">MEV Batıkent Ortaokulu - 7. Sınıf Öğrencisi</span>
+                </div>
+                <div class="p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-[#f3b562] mb-1">İletişim</span>
+                    <a href="mailto:ibrahimuysalcetinkaya@gmail.com" class="text-sky-400 hover:underline font-mono text-[11px] break-all">ibrahimuysalcetinkaya@gmail.com</a>
+                </div>
+            </div>
+
+            <!-- Kişisel Özet -->
+            <div class="p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-[#f3b562] flex items-center gap-1.5">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Kişisel Özet
+                </h4>
+                <p class="text-xs text-zinc-300 leading-relaxed">
+                    12 yaşında, yazılıma ve teknolojiye büyük ilgi duyan bir ortaokul ve BİLSEM (ÖGYP 1) öğrencisiyim. Teknolojik projeler üretmeyi, kodlama yapmayı ve bilimsel çalışmalara katılmayı seviyorum. Hedefim, yazılım alanında kendimi geliştirerek yenilikçi projeler ortaya koymaktır.
+                </p>
+            </div>
+
+            <!-- Teknolojik Yetkinlikler ve Eğitimler -->
+            <div class="p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-3">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-[#f3b562] flex items-center gap-1.5">
+                    <i data-lucide="cpu" class="w-3.5 h-3.5"></i> Teknolojik Yetkinlikler ve Eğitimler
+                </h4>
+
+                <div class="space-y-2 text-xs text-zinc-300">
+                    <div>
+                        <p class="font-bold text-white mb-1">• Eğitimleri:</p>
+                        <ul class="list-disc list-inside space-y-1 text-zinc-300 pl-2">
+                            <li>Teknoloji ve Tasarım, Bilişim Teknolojileri dersleri.</li>
+                            <li>TÜGVA temel robotik dersi.</li>
+                            <li>TACEV temel robotik dersi.</li>
+                            <li>Bilsem BYF1 ve 2 bilişim codeorg ve kodlabüyü eğitimleri.</li>
+                        </ul>
+                    </div>
+
+                    <div class="pt-1">
+                        <p class="font-bold text-white mb-1">• Yazılım Dilleri:</p>
+                        <ul class="list-disc list-inside space-y-1 text-zinc-300 pl-2">
+                            <li>Python (aktif olarak öğreniliyor)</li>
+                            <li>Java (temel düzey bilgi).</li>
+                        </ul>
+                    </div>
+
+                    <div class="pt-1">
+                        <p class="font-bold text-white mb-1">• Sertifikalar:</p>
+                        <ul class="list-disc list-inside space-y-1 text-zinc-300 pl-2">
+                            <li>Code.org Hızlandırılmış Kurs Sertifikası.</li>
+                            <li>TÜBİTAK 4006 Sergisi katılım belgesi.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Proje ve Çalışmalar -->
+            <div class="p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-2">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-[#f3b562] flex items-center gap-1.5">
+                    <i data-lucide="award" class="w-3.5 h-3.5"></i> Proje ve Çalışmalar
+                </h4>
+                <p class="text-xs text-zinc-300 leading-relaxed">
+                    <strong class="text-white">• TÜBİTAK 4006 Bilim Fuarı Projesi (Grup Üyesi):</strong> 2026 Nisan ayında, 3 kişilik bir grup ile TÜBİTAK 4006 sergisine başvuru yapılarak kabul aldık. Projemiz kapsamında geliştirdiğimiz robotu başarılı bir şekilde sunduk.
+                </p>
+            </div>
+
+            <div class="flex justify-end pt-2 border-t border-zinc-800">
+                <button onclick="closeOverlay('about-modal')" class="px-5 py-2 rounded-xl bg-[#f3b562] hover:bg-amber-400 text-zinc-950 text-xs font-bold transition">
+                    Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. Hızlı Kaynak Kodu Çekmecesi -->
+    <div id="code-drawer" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex justify-end">
+        <div class="bg-zinc-925 border-l border-zinc-800 w-full max-w-xl h-full flex flex-col shadow-2xl">
+            <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
+                <div class="min-w-0 pr-3">
+                    <div class="flex items-center gap-2">
+                        <span id="drawer-code-lang" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#f3b562]/15 text-[#f3b562] border border-[#f3b562]/30">PYTHON</span>
+                        <h3 id="drawer-code-title" class="font-bold text-base text-white truncate">Proje Kodu</h3>
+                    </div>
+                    <p id="drawer-code-author" class="text-xs text-zinc-400 font-mono mt-0.5">@gelistirici</p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button id="drawer-remix-btn" class="px-3.5 py-1.5 rounded-xl bg-[#f3b562] hover:bg-amber-400 text-zinc-950 text-xs font-bold flex items-center gap-1.5 transition">
+                        <i data-lucide="git-fork" class="w-3.5 h-3.5"></i> Stüdyoda Remixle
+                    </button>
+                    <button onclick="closeOverlay('code-drawer')" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex items-center justify-between px-5 py-2.5 bg-zinc-950 border-b border-zinc-800/80">
+                <div id="drawer-web-tabs" class="flex gap-1.5">
+                    <button onclick="switchDrawerCodeTab('html')" id="dtab-html" class="px-3 py-1 rounded-lg text-xs font-mono font-semibold bg-zinc-800 text-orange-400">HTML</button>
+                    <button onclick="switchDrawerCodeTab('css')" id="dtab-css" class="px-3 py-1 rounded-lg text-xs font-mono font-semibold text-zinc-400 hover:text-white">CSS</button>
+                    <button onclick="switchDrawerCodeTab('js')" id="dtab-js" class="px-3 py-1 rounded-lg text-xs font-mono font-semibold text-zinc-400 hover:text-white">JS</button>
+                </div>
+                <span id="drawer-single-label" class="hidden text-xs font-mono text-zinc-400">Kaynak Kod</span>
+
+                <button onclick="copyDrawerCode()" class="px-3 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/70 text-xs text-zinc-200 flex items-center gap-1.5 transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5 text-[#f3b562]"></i> Kopyala
+                </button>
+            </div>
+
+            <pre id="drawer-code-content" class="flex-1 p-5 overflow-auto font-mono text-xs text-zinc-200 bg-zinc-950/85 leading-relaxed select-all"></pre>
+        </div>
+    </div>
+
+    <!-- 6. Yorumlar Çekmecesi -->
+    <div id="comment-drawer" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex justify-end">
+        <div class="bg-zinc-925 border-l border-zinc-800 w-full max-w-md h-full flex flex-col shadow-2xl">
+            <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
+                <h3 class="font-bold text-sm text-white flex items-center gap-2 truncate pr-2">
+                    <i data-lucide="message-circle" class="w-4 h-4 text-[#f3b562] shrink-0"></i>
+                    <span id="comment-drawer-title" class="truncate">Yorumlar</span>
+                </h3>
+                <button onclick="closeOverlay('comment-drawer')" class="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 shrink-0">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div id="comments-list" class="flex-1 p-4 overflow-y-auto space-y-3"></div>
+
+            <form onsubmit="submitComment(event)" class="p-4 border-t border-zinc-800 bg-zinc-950 flex gap-2">
+                <input id="comment-input" type="text" required placeholder="Kod hakkında fikrini yaz..."
+                    class="flex-1 bg-zinc-900 border border-zinc-800 focus:border-[#f3b562] rounded-xl px-3.5 py-2.5 text-xs text-white outline-none">
+                <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#f3b562] hover:bg-amber-400 text-zinc-950 text-xs font-bold transition">
+                    Gönder
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 7. Akışta Yayınla Modalı -->
+    <div id="publish-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-zinc-925 border border-zinc-800 rounded-2xl w-full max-w-md p-6 shadow-2xl space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="rocket" class="w-5 h-5 text-[#f3b562]"></i>
+                    <span>TCS Akışında Yayınla</span>
+                </h3>
+                <button onclick="closeOverlay('publish-modal')" class="p-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="confirmPublish(event)" class="space-y-4">
+                <div class="flex items-center gap-2 text-xs text-zinc-400 bg-zinc-900 px-3 py-2 rounded-xl border border-zinc-800">
+                    <span>Dil:</span>
+                    <span id="publish-lang-badge" class="font-mono font-bold text-[#f3b562]">PYTHON</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Proje Başlığı *</label>
+                    <input id="publish-title" type="text" required maxlength="60" placeholder="Örn: Asal Sayı Bulucu veya Neon Fizik"
+                        class="w-full bg-zinc-900 border border-zinc-700 focus:border-[#f3b562] rounded-xl px-3.5 py-2.5 text-sm text-white outline-none">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-zinc-300 mb-1.5">Açıklama ve Etiketler *</label>
+                    <textarea id="publish-desc" rows="3" required maxlength="200" placeholder="Projenin ne yaptığını kısaca açıkla... #tcs #algoritma"
+                        class="w-full bg-zinc-900 border border-zinc-700 focus:border-[#f3b562] rounded-xl px-3.5 py-2.5 text-xs text-zinc-200 outline-none resize-none"></textarea>
+                </div>
+
+                <div id="publish-remix-note" class="hidden p-3 rounded-xl bg-amber-500/10 border border-[#f3b562]/30 text-xs text-amber-200 flex items-center gap-2">
+                    <i data-lucide="git-fork" class="w-4 h-4 text-[#f3b562] shrink-0"></i>
+                    <span id="publish-remix-note-text"></span>
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeOverlay('publish-modal')" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-300">
+                        Vazgeç
+                    </button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-[#f3b562] hover:bg-amber-400 text-zinc-950 text-xs font-bold shadow-lg shadow-amber-500/15">
+                        Hemen Yayınla
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 8. Bildirim Toast Mesajı -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="glass border border-[#f3b562]/40 text-white px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-xs font-medium">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-[#f3b562] shrink-0"></i>
+            <span id="toast-message">İşlem tamamlandı!</span>
+        </div>
+    </div>
+
+    <!-- ==================== FIREBASE ÇEVRİMİÇİ SENKRONİZASYON MODÜLÜ ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        window.tcsCloud = {
+            enabled: false,
+            user: null,
+            db: null,
+            appId: typeof __app_id !== 'undefined' ? __app_id : 'tcs-turkish-code-studio',
+            syncPost: async function(post) {
+                if (!this.enabled || !this.user || !this.db) return;
+                try {
+                    const postRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'posts', post.id);
+                    await setDoc(postRef, post, { merge: true });
+                } catch (err) {
+                    console.warn('Bulut gönderi senkronizasyon hatası:', err);
+                }
+            },
+            updatePostFields: async function(postId, fields) {
+                if (!this.enabled || !this.user || !this.db) return;
+                try {
+                    const postRef = doc(this.db, 'artifacts', this.appId, 'public', 'data', 'posts', postId);
+                    await updateDoc(postRef, fields);
+                } catch (err) {
+                    console.warn('Bulut güncelleme hatası:', err);
+                }
+            },
+            connectWithConfig: async function(configObj) {
+                const app = initializeApp(configObj, 'tcs-custom-' + Date.now());
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+                await signInAnonymously(auth);
+                this.user = auth.currentUser;
+                this.db = db;
+                this.enabled = true;
+                this.listenPosts();
+            },
+            listenPosts: function() {
+                if (!this.db) return;
+                const postsCol = collection(this.db, 'artifacts', this.appId, 'public', 'data', 'posts');
+                onSnapshot(postsCol, (snapshot) => {
+                    if (snapshot.empty) {
+                        window.appState.posts.forEach(p => this.syncPost(p));
+                        return;
+                    }
+                    const cloudPosts = [];
+                    snapshot.forEach(d => cloudPosts.push(d.data()));
+                    cloudPosts.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    if (cloudPosts.length > 0 && typeof window.mergeCloudPosts === 'function') {
+                        window.mergeCloudPosts(cloudPosts);
+                    }
+                }, (err) => console.warn('Firestore dinleme uyarısı:', err));
+            }
+        };
+
+        async function initTCSCloud() {
+            let configStr = typeof __firebase_config !== 'undefined' ? __firebase_config : localStorage.getItem('tcs_custom_firebase');
+            if (!configStr) return;
+            try {
+                const firebaseConfig = JSON.parse(configStr);
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                window.tcsCloud.user = auth.currentUser;
+                window.tcsCloud.db = db;
+                window.tcsCloud.enabled = true;
+                window.tcsCloud.listenPosts();
+            } catch (e) {
+                console.warn('Yerel tarayıcı modu aktif:', e);
+            }
+        }
+
+        initTCSCloud();
+    </script>
+
+    <!-- ==================== ANA UYGULAMA, DERLEYİCİ & SOSYAL MOTOR ==================== -->
+    <script>
+        const STORAGE_KEY = 'tcs_studio_state_v2';
+
+        const LANG_META = {
+            web: { label: 'Web (HTML/CSS/JS)', badge: 'WEB', filename: 'index.html', pistonLang: null },
+            video: { label: 'Video & Eğitim', badge: 'VİDEO', filename: 'video.mp4', pistonLang: null },
+            javascript: { label: 'JavaScript', badge: 'JS', filename: 'main.js', pistonLang: null },
+            python: { label: 'Python 3', badge: 'PYTHON', filename: 'main.py', pistonLang: null },
+            cpp: { label: 'C++', badge: 'C++', filename: 'main.cpp', pistonLang: 'c++', version: '10.2.0' },
+            c: { label: 'C', badge: 'C', filename: 'main.c', pistonLang: 'c', version: '10.2.0' },
+            java: { label: 'Java', badge: 'JAVA', filename: 'Main.java', pistonLang: 'java', version: '15.0.2' }
+        };
+
+        const LANGUAGE_TEMPLATES = {
+            web: {
+                html: `<div class="tcs-box">\n  <span class="pill">TCS WEB STÜDYO</span>\n  <h1>Merhaba Turkish Code Studio!</h1>\n  <p>Sol taraftan kodu düzenle veya "Kütüphane Ekle" ile Three.js, p5.js, GSAP ekle.</p>\n  <button id="pulseBtn">Enerji Dalgası Gönder ⚡</button>\n</div>\n<canvas id="bg"></canvas>`,
+                css: `* { margin: 0; padding: 0; box-sizing: border-box; }\nbody {\n  height: 100vh; overflow: hidden;\n  display: flex; align-items: center; justify-content: center;\n  background: #09090b; color: #f4f4f5;\n  font-family: system-ui, sans-serif;\n}\ncanvas { position: fixed; inset: 0; z-index: 0; }\n.tcs-box {\n  position: relative; z-index: 1; text-align: center;\n  padding: 2rem; border-radius: 1.5rem; max-width: 360px;\n  background: rgba(18, 18, 21, 0.78);\n  border: 1px solid rgba(243, 181, 98, 0.35);\n  backdrop-filter: blur(12px);\n}\n.pill {\n  font-size: 10px; font-weight: 800; letter-spacing: 1.5px;\n  color: #f3b562;\n}\nh1 { font-size: 1.35rem; margin: 0.6rem 0; }\np { font-size: 0.85rem; color: #a1a1aa; line-height: 1.5; }\nbutton {\n  margin-top: 1.2rem; padding: 0.7rem 1.3rem; border: none;\n  border-radius: 0.75rem; background: #f3b562; color: #09090b;\n  font-weight: 700; cursor: pointer;\n}`,
+                js: `const canvas = document.getElementById('bg');
+const ctx = canvas.getContext('2d');
+let w = canvas.width = window.innerWidth;
+let h = canvas.height = window.innerHeight;
+let rings = [];
+
+document.getElementById('pulseBtn').addEventListener('click', () => {
+  rings.push({ r: 10, alpha: 1 });
+  console.log('Yeni enerji halkası oluşturuldu!');
+});
+
+function animate() {
+  ctx.fillStyle = 'rgba(9, 9, 11, 0.2)';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = rings.length - 1; i >= 0; i--) {
+    const ring = rings[i];
+    ring.r += 4.5;
+    ring.alpha -= 0.015;
+    ctx.strokeStyle = \`rgba(243, 181, 98, \${ring.alpha})\`;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.arc(w / 2, h / 2, ring.r, 0, Math.PI * 2);
+    ctx.stroke();
+    if (ring.alpha <= 0) rings.splice(i, 1);
+  }
+  requestAnimationFrame(animate);
+}
+animate();`
+            },
+            javascript: `// TCS JavaScript Çalışma Ortamı
+function asalSayilariBul(limit) {
+  const asallar = [];
+  for (let sayi = 2; sayi <= limit; sayi++) {
+    let asal = true;
+    for (let bolen = 2; bolen <= Math.sqrt(sayi); bolen++) {
+      if (sayi % bolen === 0) {
+        asal = false;
+        break;
+      }
+    }
+    if (asal) asallar.push(sayi);
+  }
+  return asallar;
+}
+
+const sonuc = asalSayilariBul(50);
+console.log("TCS JS Motoru Başlatıldı!");
+console.log("50'ye kadar asal sayılar (" + sonuc.length + " adet):", sonuc.join(", "));`,
+
+            python: `# TCS Python 3 Ortamı (Tarayıcı içi gerçek Pyodide motoru)
+import math
+
+def fibonacci_analiz(n):
+    dizi = [0, 1]
+    while len(dizi) < n:
+        dizi.append(dizi[-1] + dizi[-2])
+    altin_oran = dizi[-1] / dizi[-2]
+    return dizi, altin_oran
+
+sayilar, oran = fibonacci_analiz(12)
+print("Turkish Code Studio — Python 3")
+print("İlk 12 Fibonacci Sayısı:", sayilar)
+print(f"Yaklaşık Altın Oran: {oran:.8f}")`,
+
+            cpp: `// TCS C++ Derleyicisi (GCC 10.2)
+#include <iostream>
+#include <vector>
+#include <algorithm>
+
+using namespace std;
+
+int main() {
+    vector<int> veriler = {42, 7, 19, 88, 3, 25, 61};
+    sort(veriler.begin(), veriler.end());
+
+    cout << "TCS C++ Derleme ve Calistirma Basarili!" << endl;
+    for (int x : veriler) cout << x << " ";
+    cout << endl;
+    return 0;
+}`,
+            c: `// TCS C Derleyicisi (GCC 10.2)
+#include <stdio.h>
+
+int main() {
+    printf("Merhaba TCS C Ortami!\\n");
+    return 0;
+}`,
+            java: `// TCS Java Derleyicisi (OpenJDK 15)
+public class Main {
+    public static void main(String[] args) {
+        System.out.println("Merhaba TCS Java Ortami!");
+    }
+}`
+        };
+
+        // --- GERÇEK BAŞLANGIÇ PROJELERİ (_yz HESAPLAR & FARKLI ALANLAR) ---
+        const DEFAULT_POSTS = [
+            {
+                id: 'tcs-post-1',
+                createdAt: 1734380006,
+                language: 'web',
+                category: 'grafik',
+                author: 'grafik_yz',
+                authorName: 'Grafik YZ',
+                authorRole: 'Grafik & Görsel Efekt',
+                authorColor: '#f3b562',
+                authorSocials: { instagram: '', github: '', twitter: '', website: '' },
+                baseFollowers: 0,
+                following: false,
+                title: 'Altın Oran Parçacık Galaksisi',
+                description: 'Fareyi hareket ettir veya ekrana tıkla! TCS marka renkleriyle oluşturulan etkileşimli parçacık çekim alanı. #grafik #canvas #tasarim',
+                likes: 0,
+                liked: false,
+                remixedFrom: null,
+                libraries: [],
+                comments: [],
+                html: `<canvas id="galaxy"></canvas>\n<div class="badge">Fareyi gezdir veya tıkla ✨</div>`,
+                css: `* { margin:0; padding:0; box-sizing:border-box; }\nbody { background:#07080c; overflow:hidden; font-family:system-ui,sans-serif; }\ncanvas { display:block; }\n.badge { position:fixed; top:60px; right:20px; color:#f3b562; font-size:12px; background:rgba(243,181,98,0.12); border:1px solid rgba(243,181,98,0.35); padding:6px 14px; border-radius:99px; pointer-events:none; }`,
+                js: `const c = document.getElementById('galaxy'), ctx = c.getContext('2d');
+let w = c.width = window.innerWidth, h = c.height = window.innerHeight;
+window.addEventListener('resize', () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; });
+const mouse = { x: w/2, y: h/2 };
+window.addEventListener('mousemove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+window.addEventListener('click', e => { for(let i=0;i<8;i++) pts.push(new Pt(e.clientX, e.clientY)); });
+class Pt {
+  constructor(x, y) {
+    this.x = x ?? Math.random()*w; this.y = y ?? Math.random()*h;
+    this.vx = (Math.random()-0.5)*2; this.vy = (Math.random()-0.5)*2;
+    this.gold = Math.random() > 0.35;
+  }
+  step() {
+    this.x += this.vx; this.y += this.vy;
+    if(this.x<0||this.x>w) this.vx*=-1;
+    if(this.y<0||this.y>h) this.vy*=-1;
+    const dx = mouse.x - this.x, dy = mouse.y - this.y, d = Math.hypot(dx, dy);
+    if(d < 160) { this.x += dx*0.02; this.y += dy*0.02; }
+  }
+}
+const pts = Array.from({length: 65}, () => new Pt());
+function loop() {
+  ctx.fillStyle = 'rgba(7,8,12,0.24)'; ctx.fillRect(0,0,w,h);
+  for(let i=0;i<pts.length;i++) {
+    const p = pts[i]; p.step();
+    ctx.fillStyle = p.gold ? '#f3b562' : '#7c9eb8';
+    ctx.beginPath(); ctx.arc(p.x, p.y, 2.6, 0, Math.PI*2); ctx.fill();
+    for(let j=i+1;j<pts.length;j++) {
+      const dist = Math.hypot(p.x-pts[j].x, p.y-pts[j].y);
+      if(dist < 110) {
+        ctx.strokeStyle = \`rgba(243,181,98,\${(1-dist/110)*0.7})\`;
+        ctx.lineWidth = 0.85; ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(pts[j].x,pts[j].y); ctx.stroke();
+      }
+    }
+  }
+  requestAnimationFrame(loop);
+}
+loop();`
+            },
+            {
+                id: 'tcs-post-video-1',
+                createdAt: 1734380005.5,
+                language: 'video',
+                category: 'video',
+                author: 'video_yz',
+                authorName: 'Video YZ',
+                authorRole: 'Kodlama & Teknoloji Videoları',
+                authorColor: '#f43f5e',
+                authorSocials: { instagram: '', github: '', twitter: '', website: '' },
+                baseFollowers: 0,
+                following: false,
+                title: 'Kısa Kodlama & Algoritma İpucu Videosu',
+                description: 'Yazılım dünyasından görsel anlatımlı kısa bir teknoloji videosu. Akışta kaydırarak diğer videoları da keşfedebilirsin! #video #yazilim #ogren',
+                likes: 0,
+                liked: false,
+                remixedFrom: null,
+                libraries: [],
+                comments: [],
+                videoUrl: 'https://www.youtube.com/embed/rfscVS0vtbw?rel=0',
+                code: '// Video içeriği: Python 3 Temelleri & Algoritma Mantığı\nprint("Video oynatılıyor: Python Eğitim Serisi")'
+            },
+            {
+                id: 'tcs-post-2',
+                createdAt: 1734380005,
+                language: 'web',
+                category: 'grafik',
+                author: 'grafik_yz',
+                authorName: 'Grafik YZ',
+                authorRole: 'Grafik & Görsel Efekt',
+                authorColor: '#f3b562',
+                authorSocials: { instagram: '', github: '', twitter: '', website: '' },
+                baseFollowers: 0,
+                following: false,
+                title: 'Neon Dalga & Ses Görselleştirici',
+                description: 'Sinüs dalgalarıyla canlı neon ışık gösterisi! Grafik tasarım ve animasyon sevenler için farklı bir çalışma. #grafik #animasyon #neon',
+                likes: 0,
+                liked: false,
+                remixedFrom: null,
+                libraries: [],
+                comments: [],
+                html: `<canvas id="wave"></canvas>`,
+                css: `* { margin:0; padding:0; } body { background:#06070d; overflow:hidden; }`,
+                js: `const c = document.getElementById('wave'), ctx = c.getContext('2d');
+let w = c.width = innerWidth, h = c.height = innerHeight, t = 0;
+onresize = () => { w = c.width = innerWidth; h = c.height = innerHeight; };
+function draw() {
+  t += 0.03;
+  ctx.fillStyle = 'rgba(6,7,13,0.18)'; ctx.fillRect(0,0,w,h);
+  const colors = ['#f3b562', '#38bdf8', '#f472b6', '#34d399'];
+  colors.forEach((col, i) => {
+    ctx.beginPath();
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 2.5;
+    for (let x = 0; x < w; x += 6) {
+      const y = h/2 + Math.sin(x * 0.012 + t + i * 0.9) * (60 + i * 18) * Math.sin(t * 0.6 + i);
+      if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  });
+  requestAnimationFrame(draw);
+}
+draw();`
+            },
+            {
+                id: 'tcs-post-3',
+                createdAt: 1734380004,
+                language: 'web',
+                category: 'muzik',
+                author: 'muzik_yz',
+                authorName: 'Müzik YZ',
+                authorRole: 'Ses & Web Audio',
+                authorColor: '#a78bfa',
+                authorSocials: { instagram: '', github: '', twitter: '', website: '' },
+                baseFollowers: 0,
+                following: false,
+                title: 'Mini Piyano & Synth Klavye',
+                description: 'Web Audio API ile gerçek ses üreten mini piyano! Tuşlara tıklayarak kendi melodini çal. #muzik #ses #web',
+                likes: 0,
+                liked: false,
+                remixedFrom: null,
+                libraries: [],
+                comments: [],
+                html: `<div class="wrap"><h2>🎹 TCS Mini Synth</h2><div class="keys" id="keys"></div><p>Ses çalmak için tuşlara tıkla!</p></div>`,
+                css: `body{margin:0;height:100vh;display:grid;place-items:center;background:#09090b;color:#fff;font-family:sans-serif}.wrap{text-align:center}.keys{display:flex;gap:8px;margin:20px 0}.key{width:46px;height:140px;border-radius:10px;border:2px solid #f3b56255;background:#18181b;color:#f3b562;font-weight:bold;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding-bottom:12px;transition:.1s}.key:active{background:#f3b562;color:#09090b;transform:scale(0.95)}`,
+                js: `const ctx = new (window.AudioContext || window.webkitAudioContext)();
+const notes = [['DO',261.63],['RE',293.66],['Mİ',329.63],['FA',349.23],['SOL',392.00],['LA',440.00],['Sİ',493.88]];
+const box = document.getElementById('keys');
+notes.forEach(([name, freq]) => {
+  const b = document.createElement('button'); b.className = 'key'; b.textContent = name;
+  b.onclick = () => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'triangle'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.25, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.5);
+  };
+  box.appendChild(b);
+});`
+            },
+            {
+                id: 'tcs-post-4',
+                createdAt: 1734380003,
+                language: 'web',
+                category: 'oyun',
+                author: 'oyun_yz',
+                authorName: 'Oyun YZ',
+                authorRole: 'Oyun Geliştirici',
+                authorColor: '#34d399',
+                authorSocials: { instagram: '', github: '', twitter: '', website: '' },
+                baseFollowers: 0,
+                following: false,
+                title: 'Siber Refleks Yakalayıcı (Mini Oyun)',
+                description: 'Parlayan altın çekirdeklere süre dolmadan tıkla ve kombo puanı topla! #oyun #javascript',
+                likes: 0,
+                liked: false,
+                remixedFrom: null,
+                libraries: [],
+                comments: [],
+                html: `<div class="hud">SKOR: <span id="sc">0</span></div>\n<canvas id="game"></canvas>`,
+                css: `* { margin:0; padding:0; box-sizing:border-box; }\nbody { background:#090b10; overflow:hidden; font-family:monospace; }\n.hud { position:fixed; top:60px; right:22px; color:#34d399; font-size:18px; font-weight:bold; pointer-events:none; }`,
+                js: `const canvas = document.getElementById('game'), ctx = canvas.getContext('2d');
+let w = canvas.width = window.innerWidth, h = canvas.height = window.innerHeight;
+let score = 0, target = { x: w/2, y: h/2, r: 26, pulse: 0 };
+function moveTarget() {
+  target.x = Math.random()*(w-120)+60;
+  target.y = Math.random()*(h-180)+90;
+}
+canvas.addEventListener('pointerdown', e => {
+  if (Math.hypot(e.clientX - target.x, e.clientY - target.y) <= target.r + 12) {
+    score += 15;
+    document.getElementById('sc').textContent = score;
+    moveTarget();
+  }
+});
+function draw() {
+  target.pulse += 0.08;
+  ctx.fillStyle = 'rgba(9,11,16,0.28)'; ctx.fillRect(0,0,w,h);
+  const rad = target.r + Math.sin(target.pulse)*4;
+  ctx.shadowBlur = 18; ctx.shadowColor = '#f3b562';
+  ctx.fillStyle = '#f3b562';
+  ctx.beginPath(); ctx.arc(target.x, target.y, rad, 0, Math.PI*2); ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#09090b';
+  ctx.beginPath(); ctx.arc(target.x, target.y, 7, 0, Math.PI*2); ctx.fill();
+  requestAnimationFrame(draw);
+}
+draw();`
+            },
+            {
+                id: 'tcs-post-5',
+                createdAt: 1734380002,
+                language: 'python',
+                category: 'egitim',
+                author: 'bilim_yz',
+                authorName: 'Bilim YZ',
+                authorRole: 'Python & Uzay Bilimi',
+                authorColor: '#38bdf8',
+                authorSocials: { instagram: '', github: '', twitter: '', website: '' },
+                baseFollowers: 0,
+                following: false,
+                title: 'Python ile Gezegenlerdeki Ağırlık Hesaplayıcı',
+                description: 'Sadece matematik değil, uzay bilimi de var! Kütleni yaz ve Mars, Jüpiter, Ay üzerindeki ağırlığını öğren. #python #uzay #bilim',
+                likes: 0,
+                liked: false,
+                remixedFrom: null,
+                libraries: [],
+                comments: [],
+                code: `# TCS Python 3 — Uzay & Gezegen Yerçekimi Simülatörü
+kilo = 50  # Kendi kilonu buraya yazabilirsin
+yercekimleri = {
+    "Merkür": 0.38,
+    "Venüs": 0.91,
+    "Ay": 0.165,
+    "Mars": 0.38,
+    "Jüpiter": 2.34,
+    "Satürn": 1.06,
+    "Neptün": 1.19
+}
+
+print(f"Dünya'daki kütlen: {kilo} kg\\n--- Diğer Gök Cisimlerinde ---")
+for gezegen, oran in yercekimleri.items():
+    print(f"{gezegen:8}: {kilo * oran:.1f} kg")`
+            },
+            {
+                id: 'tcs-post-6',
+                createdAt: 1734380001,
+                language: 'cpp',
+                category: 'algoritma',
+                author: 'algoritma_yz',
+                authorName: 'Algoritma YZ',
+                authorRole: 'Sistem & C++',
+                authorColor: '#f472b6',
+                authorSocials: { instagram: '', github: '', twitter: '', website: '' },
+                baseFollowers: 0,
+                following: false,
+                title: 'C++ ile Metin Şifreleyici (Sezar)',
+                description: 'Mesajlarını gizlemek için klasik Sezar şifreleme algoritması. #cpp #siber #guvenlik',
+                likes: 0,
+                liked: false,
+                remixedFrom: null,
+                libraries: [],
+                comments: [],
+                code: `#include <iostream>
+#include <string>
+using namespace std;
+
+string sezarSifrele(string metin, int kaydirma) {
+    string sonuc = "";
+    for (char c : metin) {
+        if (isalpha(c)) {
+            char bas = isupper(c) ? 'A' : 'a';
+            sonuc += char((c - bas + kaydirma) % 26 + bas);
+        } else {
+            sonuc += c;
+        }
+    }
+    return sonuc;
+}
+
+int main() {
+    string mesaj = "Turkish Code Studio Harika!";
+    int anahtar = 3;
+    cout << "Orijinal : " << mesaj << endl;
+    cout << "Sifreli  : " << sezarSifrele(mesaj, anahtar) << endl;
+    return 0;
+}`
+            }
+        ];
+
+        // --- UYGULAMA DURUMU ---
+        let appState = loadAppState();
+        window.appState = appState;
+
+        let activeLanguage = 'web';
+        let activeWebSubtab = 'html';
+        let studioBuffers = {
+            web: JSON.parse(JSON.stringify(LANGUAGE_TEMPLATES.web)),
+            javascript: LANGUAGE_TEMPLATES.javascript,
+            python: LANGUAGE_TEMPLATES.python,
+            cpp: LANGUAGE_TEMPLATES.cpp,
+            c: LANGUAGE_TEMPLATES.c,
+            java: LANGUAGE_TEMPLATES.java
+        };
+        let activeWebLibraries = [];
+        let installedPythonPackages = new Set();
+        let pyodideInstance = null;
+        let pyodideLoadingPromise = null;
+
+        let remixSource = null;
+        let activeDrawerPost = null;
+        let activeDrawerWebTab = 'html';
+        let activeCommentPostId = null;
+        let activeProfileTab = 'mine';
+        let overlayCardHidden = false;
+        let selectedEditColor = appState.user.avatarColor || '#f3b562';
+        let infiniteCounter = 1;
+        let isGeneratingMore = false;
+
+        // Sınırsız ve değişken içerik üretici
+        const VIDEO_POOL = [
+            { title: 'Python ile Hızlı Başlangıç (Video)', desc: 'Python temellerini ve mantığını anlatan popüler eğitim videosu. #video #python', url: 'https://www.youtube.com/embed/kqtD5dpn9C8?rel=0' },
+            { title: 'JavaScript 100 Saniyede (Video)', desc: 'Web geliştirmenin temel taşı JavaScript\'i hızlıca tanı! #video #javascript', url: 'https://www.youtube.com/embed/DHjqpvDnNGE?rel=0' },
+            { title: 'C++ Temel Mantığı (Video)', desc: 'Performanslı sistem programlamanın kalbi C++ hakkında kısa anlatım. #video #cpp', url: 'https://www.youtube.com/embed/MNeX4EGtR5Y?rel=0' },
+            { title: 'HTML & CSS Nedir? (Video)', desc: 'Web sitelerinin iskeleti ve tasarımı nasıl çalışır? #video #web', url: 'https://www.youtube.com/embed/ok-plXXHlWw?rel=0' }
+        ];
+
+        const PALETTES = [
+            ['#f3b562', '#38bdf8', '#f472b6'],
+            ['#34d399', '#a78bfa', '#fbbf24'],
+            ['#fb7185', '#22d3ee', '#c084fc'],
+            ['#60a5fa', '#f97316', '#4ade80']
+        ];
+
+        function generateDynamicPost() {
+            const idx = infiniteCounter++;
+            const pal = PALETTES[Math.floor(Math.random() * PALETTES.length)];
+            const roll = Math.random();
+
+            if (roll < 0.25) {
+                const v = VIDEO_POOL[idx % VIDEO_POOL.length];
+                return {
+                    id: `tcs-dyn-vid-${Date.now()}-${idx}`,
+                    createdAt: Date.now(),
+                    language: 'video',
+                    category: 'video',
+                    author: 'video_yz',
+                    authorName: 'Video YZ',
+                    authorRole: 'Kodlama & Teknoloji Videoları',
+                    authorColor: '#f43f5e',
+                    authorSocials: {},
+                    following: false,
+                    title: `${v.title} #${idx}`,
+                    description: v.desc,
+                    likes: 0,
+                    liked: false,
+                    remixedFrom: null,
+                    libraries: [],
+                    comments: [],
+                    videoUrl: v.url,
+                    code: `// ${v.title}\n// Video akışından açıldı.`
+                };
+            }
+
+            if (roll < 0.55) {
+                const speed = (1.5 + Math.random() * 3).toFixed(2);
+                const sides = 3 + Math.floor(Math.random() * 6);
+                return {
+                    id: `tcs-dyn-gfx-${Date.now()}-${idx}`,
+                    createdAt: Date.now(),
+                    language: 'web',
+                    category: 'grafik',
+                    author: 'grafik_yz',
+                    authorName: 'Grafik YZ',
+                    authorRole: 'Grafik & Görsel Efekt',
+                    authorColor: pal[0],
+                    authorSocials: {},
+                    following: false,
+                    title: `Geometrik Spiral #${idx} (${sides} Köşeli)`,
+                    description: `Sürekli değişken algoritmik sanat! Hız: ${speed}, Renkler: ${pal.join(', ')}. #grafik #sanat`,
+                    likes: 0,
+                    liked: false,
+                    remixedFrom: null,
+                    libraries: [],
+                    comments: [],
+                    html: `<canvas id="dynC"></canvas>`,
+                    css: `*{margin:0;padding:0;}body{background:#06070c;overflow:hidden;}`,
+                    js: `const c=document.getElementById('dynC'),x=c.getContext('2d');let w=c.width=innerWidth,h=c.height=innerHeight,t=0;onresize=()=>{w=c.width=innerWidth;h=c.height=innerHeight;};function d(){t+=${0.015 * speed};x.fillStyle='rgba(6,7,12,0.12)';x.fillRect(0,0,w,h);x.save();x.translate(w/2,h/2);for(let i=0;i<24;i++){x.rotate(Math.PI*2/${sides}+Math.sin(t*0.3)*0.05);x.strokeStyle='${pal[0]}';if(i%3===1)x.strokeStyle='${pal[1]}';if(i%3===2)x.strokeStyle='${pal[2]}';x.lineWidth=2;const r=40+i*12+Math.sin(t+i*0.4)*25;x.strokeRect(-r/2,-r/2,r,r);}x.restore();requestAnimationFrame(d);}d();`
+                };
+            }
+
+            if (roll < 0.8) {
+                const startNum = 10 + Math.floor(Math.random() * 90);
+                return {
+                    id: `tcs-dyn-py-${Date.now()}-${idx}`,
+                    createdAt: Date.now(),
+                    language: 'python',
+                    category: 'algoritma',
+                    author: 'algoritma_yz',
+                    authorName: 'Algoritma YZ',
+                    authorRole: 'Python & Algoritma',
+                    authorColor: pal[1],
+                    authorSocials: {},
+                    following: false,
+                    title: `Collatz Sanısı Simülasyonu (Başlangıç: ${startNum})`,
+                    description: `Sayı ${startNum} değerinden başlayıp 1'e ulaşana kadar hangi adımlardan geçiyor? #python #matematik`,
+                    likes: 0,
+                    liked: false,
+                    remixedFrom: null,
+                    libraries: [],
+                    comments: [],
+                    code: `n = ${startNum}\nadimlar = [n]\nwhile n != 1:\n    if n % 2 == 0:\n        n //= 2\n    else:\n        n = 3 * n + 1\n    adimlar.append(n)\nprint(f"Başlangıç: ${startNum}, Toplam Adım: {len(adimlar)-1}")\nprint("Yörünge:", adimlar)`
+                };
+            }
+
+            return {
+                id: `tcs-dyn-game-${Date.now()}-${idx}`,
+                createdAt: Date.now(),
+                language: 'web',
+                category: 'oyun',
+                author: 'oyun_yz',
+                authorName: 'Oyun YZ',
+                authorRole: 'Oyun Geliştirici',
+                authorColor: pal[2],
+                authorSocials: {},
+                following: false,
+                title: `Hızlı Hedef Yakala #${idx}`,
+                description: `Farklı renk temalı mini refleks oyunu! Ekrandaki hedefe tıkla ve skorunu artır. #oyun #web`,
+                likes: 0,
+                liked: false,
+                remixedFrom: null,
+                libraries: [],
+                comments: [],
+                html: `<div style="position:fixed;top:60px;right:20px;color:${pal[0]};font:bold 18px monospace;">SKOR: <span id="s">0</span></div><canvas id="g"></canvas>`,
+                css: `*{margin:0;padding:0}body{background:#090b10;overflow:hidden}`,
+                js: `const c=document.getElementById('g'),x=c.getContext('2d');let w=c.width=innerWidth,h=c.height=innerHeight,sc=0,tx=w/2,ty=h/2,r=28;c.onpointerdown=e=>{if(Math.hypot(e.clientX-tx,e.clientY-ty)<r+10){sc+=10;document.getElementById('s').textContent=sc;tx=60+Math.random()*(w-120);ty=100+Math.random()*(h-200);}};function l(){x.fillStyle='rgba(9,11,16,0.3)';x.fillRect(0,0,w,h);x.fillStyle='${pal[0]}';x.beginPath();x.arc(tx,ty,r,0,Math.PI*2);x.fill();x.strokeStyle='${pal[1]}';x.lineWidth=4;x.stroke();requestAnimationFrame(l);}l();`
+            };
+        }
+
+        function appendMorePostsIfNeeded() {
+            if (isGeneratingMore) return;
+            const filter = document.getElementById('feed-lang-filter')?.value || 'all';
+            if (filter !== 'all') return;
+            isGeneratingMore = true;
+            for (let i = 0; i < 3; i++) {
+                appState.posts.push(generateDynamicPost());
+            }
+            saveAppState();
+            renderFeed();
+            isGeneratingMore = false;
+        }
+
+        function loadAppState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && Array.isArray(parsed.posts) && parsed.user) {
+                        if (!Array.isArray(parsed.accounts) || parsed.accounts.length === 0) {
+                            parsed.accounts = [parsed.user];
+                        }
+                        if (!parsed.interests) parsed.interests = {};
+                        return parsed;
+                    }
+                }
+            } catch (e) {}
+            const defaultUser = {
+                displayName: 'TCS Geliştiricisi',
+                username: 'tcs_gelistirici',
+                role: 'Full-Stack Geliştirici',
+                bio: 'Turkish Code Studio üzerinde Web, Python, C++ ve Java projeleri geliştiriyorum.',
+                avatarColor: '#f3b562',
+                socials: { instagram: '', github: '', twitter: '', website: '' }
+            };
+            return {
+                posts: JSON.parse(JSON.stringify(DEFAULT_POSTS)),
+                user: defaultUser,
+                accounts: [defaultUser],
+                interests: {}
+            };
+        }
+
+        function trackInterest(category) {
+            if (!category) return;
+            if (!appState.interests) appState.interests = {};
+            appState.interests[category] = (appState.interests[category] || 0) + 1;
+            saveAppState();
+        }
+
+        function getTopInterestCategory() {
+            const entries = Object.entries(appState.interests || {});
+            if (entries.length === 0) return null;
+            entries.sort((a, b) => b[1] - a[1]);
+            return entries[0][0];
+        }
+
+        function openAccountModal() {
+            const listEl = document.getElementById('account-list');
+            const accounts = appState.accounts || [appState.user];
+            listEl.innerHTML = accounts.map(acc => {
+                const isActive = acc.username === appState.user.username;
+                return `
+                    <div class="flex items-center justify-between p-2.5 rounded-xl bg-zinc-900 border ${isActive ? 'border-[#f3b562]/60' : 'border-zinc-800'}">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs text-zinc-950 shrink-0" style="background:${escapeAttr(acc.avatarColor || '#f3b562')}">${escapeHtml(getInitials(acc.displayName))}</div>
+                            <div class="min-w-0">
+                                <p class="text-xs font-bold text-white truncate">${escapeHtml(acc.displayName)}</p>
+                                <p class="text-[10px] font-mono text-zinc-400 truncate">@${escapeHtml(acc.username)}</p>
+                            </div>
+                        </div>
+                        ${isActive
+                            ? `<span class="px-2 py-0.5 rounded bg-[#f3b562]/15 text-[#f3b562] text-[10px] font-bold">Aktif</span>`
+                            : `<button onclick="switchAccount('${escapeAttr(acc.username)}')" class="px-3 py-1 rounded-lg bg-zinc-800 hover:bg-[#f3b562] hover:text-zinc-950 text-[11px] font-bold text-zinc-200 transition">Geçiş Yap</button>`
+                        }
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('account-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function createNewAccount(e) {
+            e.preventDefault();
+            const displayName = document.getElementById('new-acc-name').value.trim();
+            const username = document.getElementById('new-acc-username').value.trim().replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
+            const role = document.getElementById('new-acc-role').value.trim() || 'Geliştirici';
+            if (!displayName || !username) return;
+
+            if (!Array.isArray(appState.accounts)) appState.accounts = [appState.user];
+            if (appState.accounts.some(a => a.username === username)) {
+                showToast('Bu kullanıcı adı zaten kayıtlı, ona geçiş yapılıyor.');
+                switchAccount(username);
+                return;
+            }
+
+            const colors = ['#f3b562', '#38bdf8', '#34d399', '#f472b6', '#a78bfa'];
+            const newAcc = {
+                displayName,
+                username,
+                role,
+                bio: `${role} alanında yeni projeler üretiyorum.`,
+                avatarColor: colors[appState.accounts.length % colors.length],
+                socials: { instagram: '', github: '', twitter: '', website: '' }
+            };
+            appState.accounts.push(newAcc);
+            appState.user = newAcc;
+            saveAppState();
+            closeOverlay('account-modal');
+            renderProfile();
+            renderFeed();
+            showToast(`Hoş geldin @${username}! Yeni hesabın aktif.`);
+        }
+
+        function switchAccount(username) {
+            const target = (appState.accounts || []).find(a => a.username === username);
+            if (!target) return;
+            appState.user = target;
+            saveAppState();
+            closeOverlay('account-modal');
+            renderProfile();
+            renderFeed();
+            showToast(`@${username} hesabına geçildi.`);
+        }
+
+        function saveAppState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+            } catch (e) {}
+        }
+
+        function getInitials(name) {
+            const parts = (name || 'TCS').trim().split(/\s+/);
+            if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+            return (parts[0][0] + parts[1][0]).toUpperCase();
+        }
+
+        window.mergeCloudPosts = function(cloudPosts) {
+            const localMap = new Map(appState.posts.map(p => [p.id, p]));
+            cloudPosts.forEach(cp => {
+                const existing = localMap.get(cp.id);
+                if (existing) {
+                    cp.liked = existing.liked;
+                    cp.following = existing.following;
+                }
+                localMap.set(cp.id, cp);
+            });
+            appState.posts = Array.from(localMap.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            saveAppState();
+            renderFeed();
+            renderProfile();
+        };
+
+        // --- PYODIDE (TARAYICI İÇİ GERÇEK PYTHON MOTORU) ---
+        async function ensurePyodideReady(logTargetFn) {
+            if (pyodideInstance) return pyodideInstance;
+            if (pyodideLoadingPromise) return pyodideLoadingPromise;
+
+            pyodideLoadingPromise = (async () => {
+                logTargetFn('info', 'Python 3 (Pyodide) çalışma zamanı indiriliyor, lütfen bekleyin...');
+                if (!window.loadPyodide) {
+                    await new Promise((resolve, reject) => {
+                        const script = document.createElement('script');
+                        script.src = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js';
+                        script.onload = resolve;
+                        script.onerror = () => reject(new Error('Pyodide CDN yüklenemedi. İnternet bağlantınızı kontrol edin.'));
+                        document.head.appendChild(script);
+                    });
+                }
+                const py = await window.loadPyodide({
+                    indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'
+                });
+                pyodideInstance = py;
+                logTargetFn('success', 'Python 3 motoru hazır!');
+                return py;
+            })();
+
+            try {
+                return await pyodideLoadingPromise;
+            } catch (err) {
+                pyodideLoadingPromise = null;
+                throw err;
+            }
+        }
+
+        // --- ÇOK DİLLİ KOD ÇALIŞTIRMA MOTORU ---
+        async function runCodeEngine({ language, code, libraries = [], onLog }) {
+            const startTime = performance.now();
+
+            if (language === 'javascript') {
+                try {
+                    const captured = [];
+                    const customConsole = {
+                        log: (...args) => captured.push({ type: 'stdout', text: args.map(formatVal).join(' ') }),
+                        warn: (...args) => captured.push({ type: 'warn', text: args.map(formatVal).join(' ') }),
+                        error: (...args) => captured.push({ type: 'stderr', text: args.map(formatVal).join(' ') }),
+                        info: (...args) => captured.push({ type: 'stdout', text: args.map(formatVal).join(' ') })
+                    };
+                    const runner = new Function('console', `"use strict";\n${code}`);
+                    const ret = runner(customConsole);
+                    if (ret instanceof Promise) await ret;
+
+                    if (captured.length === 0) {
+                        onLog('info', '(Program çıktı üretmeden tamamlandı)');
+                    } else {
+                        captured.forEach(item => onLog(item.type, item.text));
+                    }
+                    return { ok: true, ms: Math.round(performance.now() - startTime) };
+                } catch (err) {
+                    onLog('stderr', `${err.name}: ${err.message}`);
+                    return { ok: false, ms: Math.round(performance.now() - startTime) };
+                }
+            }
+
+            if (language === 'python') {
+                try {
+                    const py = await ensurePyodideReady(onLog);
+                    for (const pkg of libraries) {
+                        if (!installedPythonPackages.has(pkg)) {
+                            onLog('info', `Paket yükleniyor: ${pkg}...`);
+                            try {
+                                await py.loadPackage(pkg);
+                            } catch (e) {
+                                await py.loadPackage('micropip');
+                                const micropip = py.pyimport('micropip');
+                                await micropip.install(pkg);
+                            }
+                            installedPythonPackages.add(pkg);
+                        }
+                    }
+
+                    py.setStdout({ batched: (str) => onLog('stdout', str) });
+                    py.setStderr({ batched: (str) => onLog('stderr', str) });
+
+                    await py.runPythonAsync(code);
+                    return { ok: true, ms: Math.round(performance.now() - startTime) };
+                } catch (err) {
+                    onLog('stderr', err.message || String(err));
+                    return { ok: false, ms: Math.round(performance.now() - startTime) };
+                }
+            }
+
+            if (language === 'cpp' || language === 'c' || language === 'java') {
+                const meta = LANG_META[language];
+                onLog('info', `${meta.badge} derleniyor ve çalıştırılıyor...`);
+                try {
+                    const response = await fetch('https://emkc.org/api/v2/piston/execute', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            language: meta.pistonLang,
+                            version: meta.version,
+                            files: [{ name: meta.filename, content: code }]
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`Derleyici sunucusu yanıt vermedi (HTTP ${response.status}).`);
+                    }
+
+                    const data = await response.json();
+                    const ms = Math.round(performance.now() - startTime);
+
+                    if (data.compile && data.compile.code !== 0) {
+                        onLog('stderr', `[Derleme Hatası]\n${data.compile.stderr || data.compile.output}`);
+                        return { ok: false, ms };
+                    }
+
+                    if (data.run) {
+                        if (data.run.stdout) onLog('stdout', data.run.stdout.replace(/\n$/, ''));
+                        if (data.run.stderr) onLog('stderr', data.run.stderr.replace(/\n$/, ''));
+                        if (!data.run.stdout && !data.run.stderr) {
+                            onLog('info', '(Program çıktı üretmeden başarıyla sonlandı)');
+                        }
+                        return { ok: data.run.code === 0, ms };
+                    }
+
+                    return { ok: true, ms };
+                } catch (err) {
+                    onLog('stderr', `Çalıştırma Hatası: ${err.message}`);
+                    return { ok: false, ms: Math.round(performance.now() - startTime) };
+                }
+            }
+
+            return { ok: true, ms: 0 };
+        }
+
+        function formatVal(v) {
+            if (typeof v === 'object' && v !== null) {
+                try { return JSON.stringify(v); } catch (e) { return String(v); }
+            }
+            return String(v);
+        }
+
+        // --- WEB SANDBOX SRCDOC OLUŞTURUCU ---
+        function buildWebSrcDoc(html, css, js, cdnUrls = [], captureConsole = false) {
+            const safeJs = (js || '').replace(/<\/script>/gi, '<\\/script>');
+            const safeHtml = (html || '').replace(/<\/script>/gi, '<\\/script>');
+            const safeCss = (css || '').replace(/<\/style>/gi, '<\\/style>');
+
+            const cdnTags = (cdnUrls || [])
+                .map(url => `<script src="${url.replace(/"/g, '&quot;')}"><\/script>`)
+                .join('\n');
+
+            const hookScript = captureConsole ? `
+                <script>
+                    (function(){
+                        const emit = (type, args) => {
+                            window.parent.postMessage({
+                                source: 'tcs-web-preview',
+                                type: type,
+                                text: Array.from(args).map(a => {
+                                    try { return typeof a === 'object' ? JSON.stringify(a) : String(a); }
+                                    catch(e) { return String(a); }
+                                }).join(' ')
+                            }, '*');
+                        };
+                        const oLog = console.log, oWarn = console.warn, oErr = console.error;
+                        console.log = (...a) => { oLog.apply(console, a); emit('stdout', a); };
+                        console.warn = (...a) => { oWarn.apply(console, a); emit('warn', a); };
+                        console.error = (...a) => { oErr.apply(console, a); emit('stderr', a); };
+                        window.onerror = (msg, src, line) => emit('stderr', [msg + ' (Satır: ' + line + ')']);
+                    })();
+                <\/script>
+            ` : '';
+
+            return `<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>${safeCss}</style>
+${cdnTags}
+${hookScript}
+</head>
+<body>
+${safeHtml}
+<script>
+try {
+${safeJs}
+} catch (err) {
+  console.error(err.name + ': ' + err.message);
+}
+<\/script>
+</body>
+</html>`;
+        }
+
+        function escapeAttr(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;');
+        }
+
+        // --- STÜDYO (IDE) YÖNETİMİ ---
+        function changeStudioLanguage(lang) {
+            activeLanguage = lang;
+            document.getElementById('language-selector').value = lang;
+
+            const isWeb = lang === 'web';
+            document.getElementById('web-subtabs').classList.toggle('hidden', !isWeb);
+            document.getElementById('single-file-tab').classList.toggle('hidden', isWeb);
+            document.getElementById('web-preview-wrapper').classList.toggle('hidden', !isWeb);
+
+            const termWrapper = document.getElementById('terminal-wrapper');
+            if (isWeb) {
+                termWrapper.classList.remove('flex-1');
+                termWrapper.classList.add('h-44');
+            } else {
+                termWrapper.classList.remove('h-44');
+                termWrapper.classList.add('flex-1');
+                document.getElementById('single-filename').textContent = LANG_META[lang].filename;
+            }
+
+            syncEditorTextarea();
+            updateLibraryBadge();
+
+            if (isWeb) {
+                runWebPreview();
+            } else {
+                clearTerminal();
+                appendTerminalLine('info', `${LANG_META[lang].label} ortamı seçildi (${LANG_META[lang].filename}). Çalıştırmak için "Çalıştır" butonuna basın.`);
+            }
+        }
+
+        function switchWebSubtab(sub) {
+            activeWebSubtab = sub;
+            ['html', 'css', 'js'].forEach(t => {
+                const btn = document.getElementById(`wtab-${t}`);
+                if (t === sub) {
+                    btn.classList.add('bg-zinc-800', 'border-zinc-700/70');
+                    btn.classList.remove('text-zinc-400', 'border-transparent');
+                } else {
+                    btn.classList.remove('bg-zinc-800', 'border-zinc-700/70');
+                    btn.classList.add('text-zinc-400', 'border-transparent');
+                }
+            });
+            syncEditorTextarea();
+        }
+
+        function syncEditorTextarea() {
+            const textarea = document.getElementById('code-input');
+            if (activeLanguage === 'web') {
+                textarea.value = studioBuffers.web[activeWebSubtab] || '';
+            } else {
+                textarea.value = studioBuffers[activeLanguage] || '';
+            }
+            updateLineNumbers();
+            updateCursorPosition();
+        }
+
+        let webDebounce = null;
+        function handleEditorInput() {
+            const val = document.getElementById('code-input').value;
+            if (activeLanguage === 'web') {
+                studioBuffers.web[activeWebSubtab] = val;
+                if (document.getElementById('auto-run-web').checked) {
+                    clearTimeout(webDebounce);
+                    webDebounce = setTimeout(runWebPreview, 420);
+                }
+            } else {
+                studioBuffers[activeLanguage] = val;
+            }
+            updateLineNumbers();
+            updateCursorPosition();
+        }
+
+        function updateLineNumbers() {
+            const textarea = document.getElementById('code-input');
+            const lines = textarea.value.split('\n').length;
+            document.getElementById('line-numbers').innerHTML = Array.from({ length: lines }, (_, i) => i + 1).join('<br>');
+        }
+
+        function syncEditorScroll() {
+            const textarea = document.getElementById('code-input');
+            document.getElementById('line-numbers').scrollTop = textarea.scrollTop;
+        }
+
+        function updateCursorPosition() {
+            const textarea = document.getElementById('code-input');
+            const textBefore = textarea.value.substring(0, textarea.selectionStart);
+            const lines = textBefore.split('\n');
+            const row = lines.length;
+            const col = lines[lines.length - 1].length + 1;
+            document.getElementById('cursor-pos').textContent = `Satır ${row}, Sütun ${col}`;
+        }
+
+        function handleEditorKeydown(e) {
+            if (e.key === 'Tab') {
+                e.preventDefault();
+                const el = e.target;
+                const start = el.selectionStart;
+                const end = el.selectionEnd;
+                el.value = el.value.substring(0, start) + '  ' + el.value.substring(end);
+                el.selectionStart = el.selectionEnd = start + 2;
+                handleEditorInput();
+            } else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                executeStudioCode();
+            }
+        }
+
+        function resetCurrentLanguageTemplate() {
+            clearRemixSource();
+            if (activeLanguage === 'web') {
+                studioBuffers.web = JSON.parse(JSON.stringify(LANGUAGE_TEMPLATES.web));
+                activeWebLibraries = [];
+                updateLibraryBadge();
+                runWebPreview();
+            } else {
+                studioBuffers[activeLanguage] = LANGUAGE_TEMPLATES[activeLanguage];
+            }
+            syncEditorTextarea();
+            showToast(`${LANG_META[activeLanguage].label} şablonu sıfırlandı.`);
+        }
+
+        function loadErrorDemo() {
+            clearRemixSource();
+            if (activeLanguage === 'web') {
+                studioBuffers.web = JSON.parse(JSON.stringify(ERROR_TEMPLATES.web));
+            } else {
+                studioBuffers[activeLanguage] = ERROR_TEMPLATES[activeLanguage];
+            }
+            syncEditorTextarea();
+            executeStudioCode();
+            showToast(`${LANG_META[activeLanguage].badge} hata örneği yüklendi.`);
+        }
+
+        function runWebPreview() {
+            const iframe = document.getElementById('studio-preview');
+            setTerminalStatus('running', 'ÇALIŞIYOR');
+            iframe.srcdoc = buildWebSrcDoc(
+                studioBuffers.web.html,
+                studioBuffers.web.css,
+                studioBuffers.web.js,
+                activeWebLibraries,
+                true
+            );
+            setTimeout(() => setTerminalStatus('success', 'CANLI'), 180);
+        }
+
+        async function executeStudioCode() {
+            if (activeLanguage === 'web') {
+                clearTerminal();
+                runWebPreview();
+                return;
+            }
+
+            const runBtn = document.getElementById('run-code-btn');
+            runBtn.disabled = true;
+            runBtn.classList.add('opacity-60');
+            clearTerminal();
+            setTerminalStatus('running', activeLanguage === 'python' ? 'ÇALIŞIYOR...' : 'DERLENİYOR...');
+
+            const result = await runCodeEngine({
+                language: activeLanguage,
+                code: studioBuffers[activeLanguage],
+                libraries: activeLanguage === 'python' ? Array.from(installedPythonPackages) : [],
+                onLog: (type, text) => appendTerminalLine(type, text)
+            });
+
+            const timeBadge = document.getElementById('exec-time-badge');
+            timeBadge.textContent = `${result.ms} ms`;
+            timeBadge.classList.remove('hidden');
+
+            if (result.ok) {
+                setTerminalStatus('success', 'BAŞARILI');
+            } else {
+                setTerminalStatus('error', 'HATA YAKALANDI');
+            }
+
+            runBtn.disabled = false;
+            runBtn.classList.remove('opacity-60');
+        }
+
+        function setTerminalStatus(state, label) {
+            const badge = document.getElementById('exec-status-badge');
+            badge.textContent = label;
+            badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-mono font-bold border ';
+            if (state === 'running') {
+                badge.className += 'bg-amber-500/15 text-[#f3b562] border-[#f3b562]/40 animate-pulse';
+            } else if (state === 'success') {
+                badge.className += 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+            } else if (state === 'error') {
+                badge.className += 'bg-rose-500/15 text-rose-400 border-rose-500/40';
+            } else {
+                badge.className += 'bg-zinc-800 text-zinc-400 border-zinc-700/70';
+            }
+        }
+
+        function clearTerminal() {
+            document.getElementById('terminal-output').innerHTML = '';
+            document.getElementById('exec-time-badge').classList.add('hidden');
+        }
+
+        function appendTerminalLine(type, text) {
+            const out = document.getElementById('terminal-output');
+            const div = document.createElement('div');
+            div.className = 'whitespace-pre-wrap break-words ';
+            if (type === 'stderr') {
+                div.className += 'text-rose-400 bg-rose-950/30 border-l-2 border-rose-500 pl-2.5 py-1 rounded-r';
+            } else if (type === 'warn') {
+                div.className += 'text-amber-300';
+            } else if (type === 'info') {
+                div.className += 'text-cyan-400';
+            } else if (type === 'success') {
+                div.className += 'text-emerald-400 font-semibold';
+            } else {
+                div.className += 'text-zinc-100';
+            }
+            div.textContent = text;
+            out.appendChild(div);
+            out.scrollTop = out.scrollHeight;
+        }
+
+        window.addEventListener('message', (e) => {
+            if (e.data && e.data.source === 'tcs-web-preview') {
+                appendTerminalLine(e.data.type, e.data.text);
+                if (e.data.type === 'stderr') {
+                    setTerminalStatus('error', 'HATA YAKALANDI');
+                }
+            }
+        });
+
+        // --- KÜTÜPHANE & PAKET YÖNETİCİSİ MODALI ---
+        function updateLibraryBadge() {
+            const badge = document.getElementById('active-lib-count');
+            let count = 0;
+            if (activeLanguage === 'web') count = activeWebLibraries.length;
+            if (activeLanguage === 'python') count = installedPythonPackages.size;
+
+            if (count > 0) {
+                badge.textContent = count;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function openLibraryModal() {
+            const body = document.getElementById('lib-modal-body');
+            const title = document.getElementById('lib-modal-title');
+            const subtitle = document.getElementById('lib-modal-subtitle');
+
+            if (activeLanguage === 'web') {
+                title.textContent = 'Web CDN Kütüphaneleri';
+                subtitle.textContent = 'Seçilen kütüphaneler HTML önizlemesine otomatik <script> olarak eklenir.';
+
+                const presetHtml = WEB_CDN_CATALOG.map(lib => {
+                    const active = activeWebLibraries.includes(lib.url);
+                    return `
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-900 border ${active ? 'border-[#f3b562]/50' : 'border-zinc-800'}">
+                            <div class="min-w-0 pr-2">
+                                <p class="text-xs font-bold text-white">${lib.name}</p>
+                                <p class="text-[10px] font-mono text-zinc-500 truncate">${lib.url}</p>
+                            </div>
+                            <button onclick="toggleWebLibrary('${lib.url}')" class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition ${active ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40' : 'bg-[#f3b562] text-zinc-950'}">
+                                ${active ? 'Kaldır' : '+ Ekle'}
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+                body.innerHTML = `
+                    <div class="space-y-2">${presetHtml}</div>
+                    <div class="pt-3 border-t border-zinc-800 space-y-2">
+                        <label class="text-xs font-semibold text-zinc-300 block">Özel CDN Script URL Ekle</label>
+                        <div class="flex gap-2">
+                            <input id="custom-cdn-input" type="url" placeholder="https://cdn.jsdelivr.net/npm/..." class="flex-1 bg-zinc-900 border border-zinc-700 focus:border-[#f3b562] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none">
+                            <button onclick="addCustomWebCdn()" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-bold text-white">Ekle</button>
+                        </div>
+                    </div>
+                `;
+            } else if (activeLanguage === 'python') {
+                title.textContent = 'Python Paket Yöneticisi (Pyodide)';
+                subtitle.textContent = 'Paketler doğrudan tarayıcıdaki Python ortamına kurulur.';
+
+                const pkgHtml = PYTHON_PKG_CATALOG.map(pkg => {
+                    const installed = installedPythonPackages.has(pkg.name);
+                    return `
+                        <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-900 border ${installed ? 'border-emerald-500/40' : 'border-zinc-800'}">
+                            <div>
+                                <p class="text-xs font-mono font-bold text-white">${pkg.name}</p>
+                                <p class="text-[11px] text-zinc-400">${pkg.desc}</p>
+                            </div>
+                            <button onclick="installPythonPackage('${pkg.name}', this)" ${installed ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 transition ${installed ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-[#f3b562] hover:bg-amber-400 text-zinc-950'}">
+                                ${installed ? 'Kurulu ✓' : 'Kur'}
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+
+                body.innerHTML = `
+                    <div class="space-y-2">${pkgHtml}</div>
+                    <div class="pt-3 border-t border-zinc-800 space-y-2">
+                        <label class="text-xs font-semibold text-zinc-300 block">Özel PyPI Paketi Kur (micropip)</label>
+                        <div class="flex gap-2">
+                            <input id="custom-py-pkg" type="text" placeholder="Örn: beautifulsoup4, faker, pyyaml" class="flex-1 bg-zinc-900 border border-zinc-700 focus:border-[#f3b562] rounded-xl px-3 py-2 text-xs text-white font-mono outline-none">
+                            <button onclick="installCustomPythonPkg(this)" class="px-3.5 py-2 rounded-xl bg-[#f3b562] hover:bg-amber-400 text-xs font-bold text-zinc-950">Kur</button>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const snippets = CPP_JAVA_SNIPPETS[activeLanguage] || [];
+                title.textContent = `${LANG_META[activeLanguage].badge} Standart Başlık & Import Ekle`;
+                subtitle.textContent = 'Tıkladığınız başlık kodu editörün en üstüne eklenir.';
+
+                body.innerHTML = `
+                    <div class="space-y-2">
+                        ${snippets.map(s => `
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+                                <code class="text-xs font-mono text-cyan-300">${escapeHtml(s.label)}</code>
+                                <button onclick="insertHeaderSnippet('${escapeAttr(s.code)}')" class="px-3 py-1.5 rounded-lg bg-[#f3b562] hover:bg-amber-400 text-zinc-950 text-xs font-bold">
+                                    + Koda Ekle
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            }
+
+            document.getElementById('library-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        // --- HAKKIMIZDA MODALI ---
+        function openAboutModal() {
+            document.getElementById('about-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function toggleWebLibrary(url) {
+            const idx = activeWebLibraries.indexOf(url);
+            if (idx >= 0) {
+                activeWebLibraries.splice(idx, 1);
+                showToast('CDN kütüphanesi kaldırıldı.');
+            } else {
+                activeWebLibraries.push(url);
+                showToast('CDN kütüphanesi eklendi.');
+            }
+            updateLibraryBadge();
+            openLibraryModal();
+            if (activeLanguage === 'web') runWebPreview();
+        }
+
+        function addCustomWebCdn() {
+            const input = document.getElementById('custom-cdn-input');
+            const url = (input?.value || '').trim();
+            if (!url || !url.startsWith('http')) {
+                showToast('Geçerli bir https:// CDN adresi girin.');
+                return;
+            }
+            if (!activeWebLibraries.includes(url)) {
+                activeWebLibraries.push(url);
+                updateLibraryBadge();
+                runWebPreview();
+                showToast('Özel CDN eklendi!');
+            }
+            openLibraryModal();
+        }
+
+        async function installPythonPackage(pkgName, btnEl) {
+            if (!pkgName) return;
+            const origText = btnEl ? btnEl.textContent : '';
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.textContent = 'Kuruluyor...';
+            }
+            setTerminalStatus('running', 'PAKET KURULUYOR');
+            appendTerminalLine('info', `[Paket Yöneticisi] '${pkgName}' indiriliyor...`);
+
+            try {
+                const py = await ensurePyodideReady((type, text) => appendTerminalLine(type, text));
+                try {
+                    await py.loadPackage(pkgName);
+                } catch (e) {
+                    await py.loadPackage('micropip');
+                    const micropip = py.pyimport('micropip');
+                    await micropip.install(pkgName);
+                }
+                installedPythonPackages.add(pkgName);
+                updateLibraryBadge();
+                setTerminalStatus('success', 'PAKET HAZIR');
+                appendTerminalLine('success', `[Paket Yöneticisi] '${pkgName}' kuruldu!`);
+                showToast(`${pkgName} paketi kuruldu!`);
+                if (!document.getElementById('library-modal').classList.contains('hidden')) {
+                    openLibraryModal();
+                }
+            } catch (err) {
+                setTerminalStatus('error', 'HATA YAKALANDI');
+                appendTerminalLine('stderr', `[Paket Kurulum Hatası] ${err.message || err}`);
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.textContent = origText;
+                }
+            }
+        }
+
+        function installCustomPythonPkg(btnEl) {
+            const input = document.getElementById('custom-py-pkg');
+            const name = (input?.value || '').trim();
+            if (!name) return;
+            installPythonPackage(name, btnEl);
+        }
+
+        function insertHeaderSnippet(snippet) {
+            if (activeLanguage === 'web') return;
+            const current = studioBuffers[activeLanguage] || '';
+            if (!current.includes(snippet.trim())) {
+                studioBuffers[activeLanguage] = snippet + current;
+                syncEditorTextarea();
+                showToast(`${snippet.trim()} eklendi.`);
+            }
+        }
+
+        // --- NAVİGASYON & GÖRÜNÜM GEÇİŞLERİ ---
+        function switchView(viewName) {
+            ['feed', 'studio', 'profile'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.toggle('hidden', v !== viewName);
+                const btn = document.getElementById(`nav-${v}`);
+                if (btn) {
+                    if (v === viewName) {
+                        btn.classList.add('bg-zinc-800/90', 'text-white', 'border-zinc-700/60', 'shadow-sm');
+                        btn.classList.remove('text-zinc-400', 'border-transparent');
+                    } else {
+                        btn.classList.remove('bg-zinc-800/90', 'text-white', 'border-zinc-700/60', 'shadow-sm');
+                        btn.classList.add('text-zinc-400', 'border-transparent');
+                    }
+                }
+            });
+
+            if (viewName === 'feed') renderFeed();
+            if (viewName === 'profile') renderProfile();
+            if (viewName === 'studio') {
+                syncEditorTextarea();
+                if (activeLanguage === 'web') runWebPreview();
+            }
+        }
+
+        function openFreshStudio() {
+            clearRemixSource();
+            switchView('studio');
+        }
+
+        function closeOverlay(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-24', 'opacity-0');
+            }, 2800);
+        }
+
+        // --- KAPATILABİLİR (✕) SOL ALT BİLGİ KARTI YÖNETİMİ ---
+        function setOverlayCardVisibility(hidden) {
+            overlayCardHidden = hidden;
+            document.querySelectorAll('.feed-overlay-card').forEach(el => {
+                el.classList.toggle('hidden', hidden);
+            });
+            document.querySelectorAll('.feed-overlay-restore').forEach(btn => {
+                btn.classList.toggle('hidden', !hidden);
+            });
+        }
+
+        // --- KAYDIRMALI KEŞFET AKIŞI (FEED) ---
+        function renderFeed() {
+            const filter = document.getElementById('feed-lang-filter')?.value || 'all';
+            const list = document.getElementById('feed-list');
+            let filtered;
+            if (filter === 'all') {
+                filtered = appState.posts;
+            } else if (filter === 'recommended') {
+                const topCat = getTopInterestCategory();
+                filtered = topCat
+                    ? appState.posts.filter(p => (p.category || p.language) === topCat || p.liked)
+                    : appState.posts;
+            } else {
+                filtered = appState.posts.filter(p => p.language === filter);
+            }
+
+            list.innerHTML = filtered.map(post => {
+                const isWeb = post.language === 'web';
+                const isVideo = post.language === 'video';
+                const langMeta = LANG_META[post.language] || LANG_META.javascript;
+                const isOwn = post.author === appState.user.username;
+                const avatarColor = isOwn ? appState.user.avatarColor : (post.authorColor || '#f3b562');
+                const authorDisplay = isOwn ? appState.user.displayName : post.authorName;
+                const initials = getInitials(authorDisplay);
+
+                const mainStageHtml = isVideo
+                    ? `<div class="w-full h-full flex items-center justify-center p-4 sm:p-8 pt-16 pb-24 md:pb-10 bg-black">
+                        <div class="w-full max-w-4xl aspect-video rounded-2xl overflow-hidden border border-zinc-800 shadow-2xl bg-zinc-950">
+                            <iframe src="${escapeAttr(post.videoUrl || 'https://www.youtube.com/embed/rfscVS0vtbw?rel=0')}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
+                    </div>`
+                    : isWeb
+                    ? `<iframe sandbox="allow-scripts" srcdoc="${escapeAttr(buildWebSrcDoc(post.html, post.css, post.js, post.libraries || [], false))}" class="w-full h-full border-0 bg-black"></iframe>`
+                    : `<div class="w-full h-full flex items-center justify-center p-4 sm:p-8 pt-16 pb-24 md:pb-10 bg-[radial-gradient(circle_at_top,#18181f_0%,#09090b_70%)]">
+                        <div class="w-full max-w-3xl h-full max-h-[640px] rounded-2xl bg-zinc-925/95 border border-zinc-800/90 shadow-2xl flex flex-col overflow-hidden">
+                            <div class="px-4 py-2.5 border-b border-zinc-800 bg-zinc-900/80 flex items-center justify-between gap-2 shrink-0">
+                                <div class="flex items-center gap-2">
+                                    <span class="px-2 py-0.5 rounded bg-[#f3b562]/15 text-[#f3b562] border border-[#f3b562]/30 font-mono text-[11px] font-bold">${langMeta.badge}</span>
+                                    <span class="font-mono text-xs text-zinc-300">${langMeta.filename}</span>
+                                </div>
+                                <button onclick="runFeedPostCode('${post.id}', this)" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md transition active:scale-95">
+                                    <i data-lucide="play" class="w-3.5 h-3.5 fill-white"></i>
+                                    <span>Kodu Şimdi Çalıştır</span>
+                                </button>
+                            </div>
+                            <pre class="flex-1 p-4 font-mono text-xs text-zinc-200 overflow-auto leading-relaxed bg-[#0b0b0e]">${escapeHtml(post.code || '')}</pre>
+                            <div class="h-36 border-t border-zinc-800 bg-[#070709] flex flex-col shrink-0">
+                                <div class="px-3.5 py-1.5 border-b border-zinc-800/70 flex items-center justify-between text-[11px] font-mono text-zinc-400">
+                                    <span>CANLI TERMINAL ÇIKTISI</span>
+                                    <span id="feed-status-${post.id}" class="text-zinc-500">Çalıştırmak için butona basın</span>
+                                </div>
+                                <div id="feed-term-${post.id}" class="flex-1 p-3 font-mono text-xs text-emerald-300 overflow-y-auto whitespace-pre-wrap leading-relaxed"><span class="text-zinc-600">// Çıktı burada görünecek...</span></div>
+                            </div>
+                        </div>
+                    </div>`;
+
+                return `
+                    <article class="feed-item relative w-full h-full overflow-hidden bg-zinc-950 border-b border-zinc-900">
+                        ${mainStageHtml}
+
+                        <!-- Sol Alt Geri Açma Butonu (Kart ✕ ile kapatıldığında görünür) -->
+                        <button onclick="setOverlayCardVisibility(false)" class="feed-overlay-restore ${overlayCardHidden ? '' : 'hidden'} absolute bottom-4 left-4 md:bottom-7 md:left-7 z-20 glass border border-zinc-700/80 hover:border-[#f3b562] text-zinc-200 hover:text-white px-3.5 py-2 rounded-full text-xs font-semibold flex items-center gap-2 shadow-xl transition active:scale-95">
+                            <i data-lucide="eye" class="w-3.5 h-3.5 text-[#f3b562]"></i>
+                            <span>Bilgi Kartını Göster</span>
+                        </button>
+
+                        <!-- Sol Alt Geliştirici & Takip Kartı (Sağ üstünde ✕ kapatma butonu ile) -->
+                        <div class="feed-overlay-card ${overlayCardHidden ? 'hidden' : ''} pointer-events-none absolute bottom-4 left-4 right-20 md:bottom-7 md:left-7 md:right-28 z-20 flex flex-col items-start gap-2">
+                            ${post.remixedFrom ? `
+                                <div class="pointer-events-auto inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/15 border border-[#f3b562]/35 text-[11px] text-amber-200 backdrop-blur-md">
+                                    <i data-lucide="git-fork" class="w-3 h-3 text-[#f3b562]"></i>
+                                    <span>Remixed from <strong>@${escapeHtml(post.remixedFrom.author)}</strong></span>
+                                </div>
+                            ` : ''}
+
+                            <div class="pointer-events-auto glass-light border border-zinc-700/70 rounded-2xl p-3.5 sm:p-4 max-w-md w-full shadow-2xl relative">
+                                <!-- Kapatma (✕) Butonu -->
+                                <button onclick="setOverlayCardVisibility(true)" title="Bilgi kutusunu gizle ve tam ekran gör" class="absolute -top-2.5 -right-2.5 w-7 h-7 rounded-full bg-zinc-900 hover:bg-rose-600 text-zinc-300 hover:text-white border border-zinc-700 flex items-center justify-center shadow-lg transition active:scale-90">
+                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                </button>
+
+                                <div class="flex items-center justify-between gap-2.5 mb-2 pr-3">
+                                    <div onclick="openDeveloperProfile('${escapeAttr(post.author)}')" class="cursor-pointer flex items-center gap-2.5 min-w-0 group">
+                                        <div class="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-xs text-zinc-950 shrink-0 shadow" style="background-color: ${escapeAttr(avatarColor)};">
+                                            ${escapeHtml(initials)}
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="flex items-center gap-1.5">
+                                                <span class="text-xs font-bold text-white group-hover:text-[#f3b562] transition truncate">${escapeHtml(authorDisplay)}</span>
+                                                <span class="px-1.5 py-0.5 rounded bg-zinc-900/90 text-[#f3b562] font-mono text-[10px] font-bold border border-zinc-700/70">${langMeta.badge}</span>
+                                            </div>
+                                            <span class="block text-[11px] font-mono text-zinc-400 truncate">@${escapeHtml(post.author)}</span>
+                                        </div>
+                                    </div>
+                                    ${!isOwn ? `
+                                        <button onclick="toggleFollow('${post.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 transition ${post.following ? 'bg-zinc-800 text-zinc-200 border border-zinc-600' : 'bg-[#f3b562] hover:bg-amber-400 text-zinc-950'}">
+                                            ${post.following ? 'Takip Ediliyor' : '+ Takip Et'}
+                                        </button>
+                                    ` : `<span class="px-2.5 py-1 rounded-lg bg-zinc-900/80 text-[10px] text-zinc-400 border border-zinc-800 shrink-0">Senin Projen</span>`}
+                                </div>
+                                <h2 class="text-sm font-bold text-white leading-snug">${escapeHtml(post.title)}</h2>
+                                <p class="text-xs text-zinc-300 mt-1 line-clamp-2 leading-relaxed">${escapeHtml(post.description)}</p>
+                            </div>
+                        </div>
+
+                        <!-- Sağ Dikey Sosyal Etkileşim Çubuğu -->
+                        <div class="absolute right-3 md:right-6 bottom-6 md:bottom-10 z-20 flex flex-col items-center gap-3.5">
+                            <button onclick="toggleLike('${post.id}', this)" class="group flex flex-col items-center gap-1">
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl glass border ${post.liked ? 'border-rose-500/60 bg-rose-500/20' : 'border-zinc-700/70 hover:border-zinc-500'} flex items-center justify-center shadow-lg transition active:scale-90">
+                                    <i data-lucide="heart" class="w-5 h-5 ${post.liked ? 'text-rose-500 fill-rose-500' : 'text-white group-hover:text-rose-400'}"></i>
+                                </div>
+                                <span class="text-[11px] font-bold text-zinc-200 drop-shadow">${post.likes}</span>
+                            </button>
+
+                            <button onclick="openComments('${post.id}')" class="group flex flex-col items-center gap-1">
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl glass border border-zinc-700/70 hover:border-zinc-500 flex items-center justify-center shadow-lg transition active:scale-90">
+                                    <i data-lucide="message-circle" class="w-5 h-5 text-white group-hover:text-[#f3b562]"></i>
+                                </div>
+                                <span class="text-[11px] font-bold text-zinc-200 drop-shadow">${(post.comments || []).length}</span>
+                            </button>
+
+                            <button onclick="openCodeDrawer('${post.id}')" class="group flex flex-col items-center gap-1">
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl glass border border-zinc-700/70 hover:border-zinc-500 flex items-center justify-center shadow-lg transition active:scale-90">
+                                    <i data-lucide="code-2" class="w-5 h-5 text-cyan-400"></i>
+                                </div>
+                                <span class="text-[10px] font-semibold text-zinc-300 drop-shadow">Kodu Gör</span>
+                            </button>
+
+                            <button onclick="remixPost('${post.id}')" class="group flex flex-col items-center gap-1">
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#f3b562]/20 hover:bg-[#f3b562]/30 backdrop-blur-md border border-[#f3b562]/60 flex items-center justify-center shadow-lg transition active:scale-90">
+                                    <i data-lucide="git-fork" class="w-5 h-5 text-[#f3b562]"></i>
+                                </div>
+                                <span class="text-[10px] font-bold text-[#f3b562] drop-shadow">Remixle</span>
+                            </button>
+
+                            <button onclick="sharePost('${post.id}')" class="group flex flex-col items-center gap-1">
+                                <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl glass border border-zinc-700/70 hover:border-zinc-500 flex items-center justify-center shadow-lg transition active:scale-90">
+                                    <i data-lucide="share-2" class="w-5 h-5 text-zinc-200"></i>
+                                </div>
+                                <span class="text-[10px] font-semibold text-zinc-300 drop-shadow">Paylaş</span>
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        async function runFeedPostCode(postId, btn) {
+            const post = appState.posts.find(p => p.id === postId);
+            if (!post) return;
+            const termEl = document.getElementById(`feed-term-${postId}`);
+            const statusEl = document.getElementById(`feed-status-${postId}`);
+            if (!termEl) return;
+
+            btn.disabled = true;
+            btn.classList.add('opacity-60');
+            termEl.innerHTML = '';
+            if (statusEl) {
+                statusEl.textContent = 'Çalıştırılıyor...';
+                statusEl.className = 'text-[#f3b562] animate-pulse';
+            }
+
+            const res = await runCodeEngine({
+                language: post.language,
+                code: post.code || '',
+                libraries: post.libraries || [],
+                onLog: (type, text) => {
+                    const line = document.createElement('div');
+                    line.className = type === 'stderr' ? 'text-rose-400' : (type === 'info' ? 'text-cyan-400' : 'text-emerald-300');
+                    line.textContent = text;
+                    termEl.appendChild(line);
+                }
+            });
+
+            if (statusEl) {
+                statusEl.textContent = res.ok ? `Tamamlandı (${res.ms} ms)` : 'Hata Yakalandı';
+                statusEl.className = res.ok ? 'text-emerald-400' : 'text-rose-400';
+            }
+
+            btn.disabled = false;
+            btn.classList.remove('opacity-60');
+        }
+
+        function scrollFeed(dir) {
+            const container = document.getElementById('feed-list');
+            if (!container) return;
+            if (dir > 0 && container.scrollTop + container.clientHeight >= container.scrollHeight - container.clientHeight * 1.5) {
+                appendMorePostsIfNeeded();
+            }
+            container.scrollBy({ top: dir * container.clientHeight, behavior: 'smooth' });
+        }
+
+        window.addEventListener('keydown', (e) => {
+            const tag = document.activeElement?.tagName;
+            if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+            if (document.getElementById('view-feed').classList.contains('hidden')) return;
+            if (e.key === 'ArrowDown') { e.preventDefault(); scrollFeed(1); }
+            if (e.key === 'ArrowUp') { e.preventDefault(); scrollFeed(-1); }
+        });
+
+        // --- SOSYAL ETKİLEŞİM & BAŞKA GELİŞTİRİCİ PROFİLİ ---
+        function toggleLike(postId, btnEl) {
+            const post = appState.posts.find(p => p.id === postId);
+            if (!post) return;
+            post.liked = !post.liked;
+            post.likes = Math.max(0, (post.likes || 0) + (post.liked ? 1 : -1));
+            if (post.liked) trackInterest(post.category || post.language);
+            saveAppState();
+            if (window.tcsCloud?.enabled) {
+                window.tcsCloud.updatePostFields(post.id, { likes: post.likes });
+            }
+            renderFeed();
+            renderProfile();
+            if (btnEl) btnEl.classList.add('animate-heart');
+        }
+
+        function toggleFollow(postId) {
+            const target = appState.posts.find(p => p.id === postId);
+            if (!target) return;
+            toggleFollowByUsername(target.author);
+        }
+
+        function toggleFollowByUsername(authorUsername) {
+            if (authorUsername === appState.user.username) return;
+            const authorPosts = appState.posts.filter(p => p.author === authorUsername);
+            if (authorPosts.length === 0) return;
+            const nextState = !authorPosts[0].following;
+            authorPosts.forEach(p => {
+                p.following = nextState;
+            });
+            saveAppState();
+            renderFeed();
+            renderProfile();
+            showToast(nextState ? `@${authorUsername} takip edildi!` : `@${authorUsername} takipten çıkıldı.`);
+        }
+
+        function openDeveloperProfile(username) {
+            if (username === appState.user.username) {
+                switchView('profile');
+                return;
+            }
+            const devPosts = appState.posts.filter(p => p.author === username);
+            if (devPosts.length === 0) return;
+            const sample = devPosts[0];
+            const isFollowing = !!sample.following;
+            const realFollowers = isFollowing ? 1 : 0;
+            const totalDevLikes = devPosts.reduce((s, p) => s + (p.likes || 0), 0);
+            const socials = sample.authorSocials || {};
+
+            const body = document.getElementById('developer-drawer-body');
+            body.innerHTML = `
+                <div class="p-5 rounded-2xl bg-zinc-900/90 border border-zinc-800 space-y-4">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-14 h-14 rounded-2xl flex items-center justify-center font-extrabold text-lg text-zinc-950" style="background-color:${escapeAttr(sample.authorColor || '#f3b562')}">
+                                ${escapeHtml(getInitials(sample.authorName))}
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-base text-white">${escapeHtml(sample.authorName)}</h3>
+                                <p class="text-xs font-mono text-zinc-400">@${escapeHtml(sample.author)}</p>
+                                <span class="inline-block mt-1 px-2 py-0.5 rounded bg-[#f3b562]/15 text-[#f3b562] text-[10px] font-bold">${escapeHtml(sample.authorRole || 'Geliştirici')}</span>
+                            </div>
+                        </div>
+                        <button onclick="toggleFollowByUsername('${escapeAttr(sample.author)}'); openDeveloperProfile('${escapeAttr(sample.author)}');" class="px-4 py-2 rounded-xl text-xs font-bold transition ${isFollowing ? 'bg-zinc-800 text-zinc-200 border border-zinc-600' : 'bg-[#f3b562] hover:bg-amber-400 text-zinc-950'}">
+                            ${isFollowing ? 'Takip Ediliyor' : '+ Takip Et'}
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2">
+                        ${socials.instagram ? `<a href="https://instagram.com/${encodeURIComponent(socials.instagram)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-pink-500/15 border border-pink-500/30 text-pink-300 text-xs font-mono hover:bg-pink-500/25 transition">Instagram: @${escapeHtml(socials.instagram)}</a>` : ''}
+                        ${socials.github ? `<a href="https://github.com/${encodeURIComponent(socials.github)}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded-lg bg-zinc-800 border border-zinc-700 text-zinc-200 text-xs font-mono hover:bg-zinc-700 transition">GitHub: ${escapeHtml(socials.github)}</a>` : ''}
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-3 border-t border-zinc-800 text-center">
+                        <div>
+                            <span class="block text-base font-extrabold text-white">${realFollowers}</span>
+                            <span class="text-[11px] text-zinc-400">Takipçi</span>
+                        </div>
+                        <div>
+                            <span class="block text-base font-extrabold text-[#f3b562]">${devPosts.length}</span>
+                            <span class="text-[11px] text-zinc-400">Proje</span>
+                        </div>
+                        <div>
+                            <span class="block text-base font-extrabold text-rose-400">${totalDevLikes}</span>
+                            <span class="text-[11px] text-zinc-400">Beğeni</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-2.5">
+                    <h4 class="text-xs font-bold text-zinc-400 uppercase tracking-wider">Yayınladığı Projeler</h4>
+                    ${devPosts.map(p => `
+                        <div class="p-3.5 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-between gap-3">
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-mono font-bold text-[#f3b562]">${(LANG_META[p.language] || LANG_META.web).badge}</span>
+                                <p class="text-xs font-bold text-white truncate">${escapeHtml(p.title)}</p>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button onclick="closeOverlay('developer-drawer'); openCodeDrawer('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-cyan-500/20 hover:text-cyan-300 text-xs font-bold text-zinc-200 transition">
+                                    Kodu Gör
+                                </button>
+                                <button onclick="closeOverlay('developer-drawer'); remixPost('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-[#f3b562] hover:text-zinc-950 text-xs font-bold text-zinc-200 transition">
+                                    Remixle
+                                </button>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+
+            document.getElementById('developer-drawer').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function openFollowingListModal() {
+            const followedMap = new Map();
+            appState.posts.forEach(p => {
+                if (p.following && p.author !== appState.user.username) {
+                    followedMap.set(p.author, p);
+                }
+            });
+
+            const container = document.getElementById('following-modal-list');
+            if (followedMap.size === 0) {
+                container.innerHTML = `<p class="text-xs text-zinc-400 text-center py-6">Henüz kimseyi takip etmiyorsun. Keşfet akışından geliştiricileri takip edebilirsin.</p>`;
+            } else {
+                container.innerHTML = Array.from(followedMap.values()).map(dev => `
+                    <div class="flex items-center justify-between p-3 rounded-xl bg-zinc-900 border border-zinc-800">
+                        <div onclick="closeOverlay('following-modal'); openDeveloperProfile('${escapeAttr(dev.author)}')" class="cursor-pointer flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-lg flex items-center justify-center font-bold text-xs text-zinc-950" style="background-color:${escapeAttr(dev.authorColor || '#f3b562')}">
+                                ${escapeHtml(getInitials(dev.authorName))}
+                            </div>
+                            <div>
+                                <p class="text-xs font-bold text-white">${escapeHtml(dev.authorName)}</p>
+                                <p class="text-[11px] font-mono text-zinc-400">@${escapeHtml(dev.author)}</p>
+                            </div>
+                        </div>
+                        <button onclick="toggleFollowByUsername('${escapeAttr(dev.author)}'); openFollowingListModal();" class="px-3 py-1 rounded-lg bg-zinc-800 hover:bg-rose-500/20 hover:text-rose-300 text-xs text-zinc-300 border border-zinc-700">
+                            Takipten Çık
+                        </button>
+                    </div>
+                `).join('');
+            }
+            document.getElementById('following-modal').classList.remove('hidden');
+        }
+
+        function sharePost(postId) {
+            const post = appState.posts.find(p => p.id === postId);
+            const shareUrl = `${window.location.origin}${window.location.pathname}#${postId}`;
+            const tempInput = document.createElement('input');
+            tempInput.value = shareUrl;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast(`"${post ? post.title : 'Proje'}" bağlantısı panoya kopyalandı!`);
+        }
+
+        // --- İNTERNETTE YAYINLA & İNDİR ---
+        function openDeployModal() {
+            document.getElementById('deploy-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function downloadStandaloneSite() {
+            const fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+            const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'index.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('index.html indirildi! Vercel veya Netlify\'a yükleyebilirsiniz.');
+        }
+
+        async function connectCustomFirebase() {
+            const raw = document.getElementById('custom-firebase-input').value.trim();
+            if (!raw) {
+                showToast('Lütfen geçerli bir Firebase JSON yapılandırması girin.');
+                return;
+            }
+            try {
+                const parsed = JSON.parse(raw);
+                localStorage.setItem('tcs_custom_firebase', JSON.stringify(parsed));
+                if (window.tcsCloud?.connectWithConfig) {
+                    await window.tcsCloud.connectWithConfig(parsed);
+                }
+                closeOverlay('deploy-modal');
+                showToast('Canlı veritabanı bağlantısı kuruldu!');
+            } catch (err) {
+                showToast('JSON formatı hatalı: ' + err.message);
+            }
+        }
+
+        // --- KODU GÖR ÇEKMECESİ ---
+        function openCodeDrawer(postId) {
+            const post = appState.posts.find(p => p.id === postId);
+            if (!post) return;
+            activeDrawerPost = post;
+
+            const isWeb = post.language === 'web';
+            const meta = LANG_META[post.language] || LANG_META.javascript;
+
+            document.getElementById('drawer-code-lang').textContent = meta.badge;
+            document.getElementById('drawer-code-title').textContent = post.title;
+            document.getElementById('drawer-code-author').textContent = `@${post.author} • ${meta.filename}`;
+            document.getElementById('drawer-web-tabs').classList.toggle('hidden', !isWeb);
+            document.getElementById('drawer-single-label').classList.toggle('hidden', isWeb);
+
+            document.getElementById('drawer-remix-btn').onclick = () => {
+                closeOverlay('code-drawer');
+                remixPost(post.id);
+            };
+
+            if (isWeb) {
+                switchDrawerCodeTab('html');
+            } else {
+                document.getElementById('drawer-code-content').textContent = post.code || '';
+            }
+
+            document.getElementById('code-drawer').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function switchDrawerCodeTab(tab) {
+            activeDrawerWebTab = tab;
+            ['html', 'css', 'js'].forEach(t => {
+                const btn = document.getElementById(`dtab-${t}`);
+                if (t === tab) {
+                    btn.classList.add('bg-zinc-800', 'text-white');
+                    btn.classList.remove('text-zinc-400');
+                } else {
+                    btn.classList.remove('bg-zinc-800', 'text-white');
+                    btn.classList.add('text-zinc-400');
+                }
+            });
+            if (activeDrawerPost) {
+                document.getElementById('drawer-code-content').textContent = activeDrawerPost[tab] || '';
+            }
+        }
+
+        function copyDrawerCode() {
+            const text = document.getElementById('drawer-code-content').textContent;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Kaynak kod panoya kopyalandı!');
+        }
+
+        // --- YORUMLAR ÇEKMECESİ ---
+        function openComments(postId) {
+            const post = appState.posts.find(p => p.id === postId);
+            if (!post) return;
+            activeCommentPostId = postId;
+            document.getElementById('comment-drawer-title').textContent = `${post.title} — Yorumlar`;
+            renderCommentsList(post);
+            document.getElementById('comment-drawer').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function renderCommentsList(post) {
+            const container = document.getElementById('comments-list');
+            const comments = post.comments || [];
+            if (comments.length === 0) {
+                container.innerHTML = `<p class="text-xs text-zinc-500 text-center py-10">Henüz yorum yok. İlk yorumu sen bırak!</p>`;
+                return;
+            }
+            container.innerHTML = comments.map(c => `
+                <div class="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800/90 space-y-1">
+                    <span class="text-[11px] font-mono font-bold text-[#f3b562]">@${escapeHtml(c.user)}</span>
+                    <p class="text-xs text-zinc-200 leading-relaxed">${escapeHtml(c.text)}</p>
+                </div>
+            `).join('');
+        }
+
+        function submitComment(e) {
+            e.preventDefault();
+            const input = document.getElementById('comment-input');
+            const text = input.value.trim();
+            if (!text || !activeCommentPostId) return;
+
+            const post = appState.posts.find(p => p.id === activeCommentPostId);
+            if (!post) return;
+            if (!Array.isArray(post.comments)) post.comments = [];
+            post.comments.push({ user: appState.user.username, text });
+            input.value = '';
+            saveAppState();
+            if (window.tcsCloud?.enabled) {
+                window.tcsCloud.updatePostFields(post.id, { comments: post.comments });
+            }
+            renderCommentsList(post);
+            renderFeed();
+            showToast('Yorumun eklendi!');
+        }
+
+        // --- REMIX & AKIŞTA YAYINLAMA ---
+        function remixPost(postId) {
+            const post = appState.posts.find(p => p.id === postId);
+            if (!post) return;
+
+            remixSource = { id: post.id, title: post.title, author: post.author };
+            const banner = document.getElementById('remix-banner');
+            document.getElementById('remix-banner-text').textContent = `'${post.title}' (@${post.author}) kodundan Remixleniyor`;
+            banner.classList.remove('hidden');
+
+            if (post.language === 'web') {
+                studioBuffers.web = { html: post.html || '', css: post.css || '', js: post.js || '' };
+                activeWebLibraries = Array.isArray(post.libraries) ? [...post.libraries] : [];
+            } else {
+                studioBuffers[post.language] = post.code || '';
+                if (post.language === 'python' && Array.isArray(post.libraries)) {
+                    post.libraries.forEach(pkg => installedPythonPackages.add(pkg));
+                }
+            }
+
+            switchView('studio');
+            changeStudioLanguage(post.language);
+            showToast(`@${post.author} projesi stüdyoya kopyalandı!`);
+        }
+
+        function clearRemixSource() {
+            remixSource = null;
+            document.getElementById('remix-banner').classList.add('hidden');
+        }
+
+        function openPublishModal() {
+            const meta = LANG_META[activeLanguage];
+            document.getElementById('publish-lang-badge').textContent = meta.badge;
+            document.getElementById('publish-title').value = remixSource ? `${remixSource.title} (TCS Remix)` : '';
+            document.getElementById('publish-desc').value = '';
+
+            const note = document.getElementById('publish-remix-note');
+            if (remixSource) {
+                document.getElementById('publish-remix-note-text').textContent = `Bu proje @${remixSource.author} kullanıcısının çalışmasından uyarlandı etiketiyle yayınlanacak.`;
+                note.classList.remove('hidden');
+            } else {
+                note.classList.add('hidden');
+            }
+
+            document.getElementById('publish-modal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function confirmPublish(e) {
+            e.preventDefault();
+            const title = document.getElementById('publish-title').value.trim();
+            const desc = document.getElementById('publish-desc').value.trim();
+            if (!title || !desc) return;
+
+            const newPost = {
+                id: 'tcs-' + Date.now(),
+                createdAt: Date.now(),
+                language: activeLanguage,
+                author: appState.user.username,
+                authorName: appState.user.displayName,
+                authorRole: appState.user.role || 'Geliştirici',
+                authorColor: appState.user.avatarColor || '#f3b562',
+                authorSocials: { ...(appState.user.socials || {}) },
+                following: false,
+                title,
+                description: desc,
+                likes: 0,
+                liked: false,
+                remixedFrom: remixSource ? { ...remixSource } : null,
+                libraries: activeLanguage === 'web'
+                    ? [...activeWebLibraries]
+                    : (activeLanguage === 'python' ? Array.from(installedPythonPackages) : []),
+                comments: []
+            };
+
+            if (activeLanguage === 'web') {
+                newPost.html = studioBuffers.web.html;
+                newPost.css = studioBuffers.web.css;
+                newPost.js = studioBuffers.web.js;
+            } else {
+                newPost.code = studioBuffers[activeLanguage];
+            }
+
+            appState.posts.unshift(newPost);
+            saveAppState();
+            if (window.tcsCloud?.enabled) {
+                window.tcsCloud.syncPost(newPost);
+            }
+
+            closeOverlay('publish-modal');
+            clearRemixSource();
+            document.getElementById('feed-lang-filter').value = 'all';
+            switchView('feed');
+            document.getElementById('feed-list').scrollTo({ top: 0, behavior: 'smooth' });
+            showToast('Projen TCS akışında canlı olarak yayınlandı!');
+        }
+
+        // --- PROFİL YÖNETİMİ & SOSYAL MEDYA BAĞLANTILARI ---
+        function renderProfile() {
+            const u = appState.user;
+            const initials = getInitials(u.displayName);
+            const color = u.avatarColor || '#f3b562';
+
+            document.getElementById('profile-display-name').textContent = u.displayName;
+            document.getElementById('profile-username-text').textContent = `@${u.username}`;
+            document.getElementById('profile-role-badge').textContent = u.role || 'Geliştirici';
+            document.getElementById('profile-bio-text').textContent = u.bio;
+
+            const avatarBox = document.getElementById('profile-avatar-box');
+            avatarBox.textContent = initials;
+            avatarBox.style.backgroundColor = color;
+
+            const navAvatar = document.getElementById('nav-user-avatar-wrap');
+            navAvatar.textContent = initials;
+            navAvatar.style.backgroundColor = color;
+            document.getElementById('nav-user-handle').textContent = `@${u.username}`;
+
+            // Sosyal medya bağlantı rozetlerini oluştur
+            const socials = u.socials || {};
+            const badges = [];
+            if (socials.instagram) {
+                const ig = socials.instagram.replace(/^@/, '');
+                badges.push(`<a href="https://instagram.com/${encodeURIComponent(ig)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pink-500/15 border border-pink-500/35 text-pink-300 hover:bg-pink-500/25 text-xs font-mono transition"><i data-lucide="instagram" class="w-3.5 h-3.5"></i> @${escapeHtml(ig)}</a>`);
+            }
+            if (socials.github) {
+                const gh = socials.github.replace(/^@/, '');
+                badges.push(`<a href="https://github.com/${encodeURIComponent(gh)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 border border-zinc-700 text-zinc-200 hover:bg-zinc-700 text-xs font-mono transition"><i data-lucide="github" class="w-3.5 h-3.5"></i> ${escapeHtml(gh)}</a>`);
+            }
+            if (socials.twitter) {
+                const tw = socials.twitter.replace(/^@/, '');
+                badges.push(`<a href="https://x.com/${encodeURIComponent(tw)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 border border-sky-500/35 text-sky-300 hover:bg-sky-500/25 text-xs font-mono transition"><i data-lucide="at-sign" class="w-3.5 h-3.5"></i> ${escapeHtml(tw)}</a>`);
+            }
+            if (socials.website) {
+                const siteUrl = socials.website.startsWith('http') ? socials.website : `https://${socials.website}`;
+                badges.push(`<a href="${escapeAttr(siteUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 hover:bg-emerald-500/25 text-xs font-mono transition"><i data-lucide="link" class="w-3.5 h-3.5"></i> ${escapeHtml(socials.website)}</a>`);
+            }
+
+            const socialContainer = document.getElementById('profile-social-links');
+            socialContainer.innerHTML = badges.length > 0
+                ? badges.join('')
+                : `<button onclick="toggleProfileEdit(true)" class="text-xs text-zinc-500 hover:text-[#f3b562] flex items-center gap-1 transition">+ Instagram, GitHub veya Web Sitesi bağlantısı ekle</button>`;
+
+            // Gerçek istatistikler
+            const myPosts = appState.posts.filter(p => p.author === u.username);
+            const likedPosts = appState.posts.filter(p => p.liked);
+            const followedAuthors = new Set(appState.posts.filter(p => p.following && p.author !== u.username).map(p => p.author));
+            const totalLikes = myPosts.reduce((acc, p) => acc + (p.likes || 0), 0);
+
+            document.getElementById('stat-followers').textContent = '0';
+            document.getElementById('stat-following').textContent = followedAuthors.size.toString();
+            document.getElementById('stat-likes').textContent = totalLikes.toString();
+            document.getElementById('count-mine').textContent = myPosts.length;
+            document.getElementById('count-liked').textContent = likedPosts.length;
+
+            const list = activeProfileTab === 'mine' ? myPosts : likedPosts;
+            const grid = document.getElementById('profile-projects-grid');
+
+            if (list.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full rounded-2xl border border-dashed border-zinc-800 p-10 text-center space-y-3">
+                        <p class="text-sm text-zinc-400">${activeProfileTab === 'mine' ? 'Henüz kendi projeni yayınlamadın.' : 'Henüz beğendiğin bir proje bulunmuyor.'}</p>
+                        <button onclick="openFreshStudio()" class="px-4 py-2 rounded-xl bg-[#f3b562] text-zinc-950 text-xs font-bold">Stüdyoda Kod Yaz</button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            grid.innerHTML = list.map(p => {
+                const meta = LANG_META[p.language] || LANG_META.javascript;
+                return `
+                    <div class="rounded-2xl bg-zinc-925 border border-zinc-800/90 hover:border-[#f3b562]/40 overflow-hidden flex flex-col transition group">
+                        <div class="h-36 bg-zinc-950 relative overflow-hidden border-b border-zinc-800/80">
+                            ${p.language === 'web'
+                                ? `<iframe sandbox="allow-scripts" srcdoc="${escapeAttr(buildWebSrcDoc(p.html, p.css, p.js, p.libraries || [], false))}" class="w-full h-full border-0 pointer-events-none"></iframe>`
+                                : `<pre class="p-3 font-mono text-[10px] text-zinc-400 overflow-hidden leading-relaxed">${escapeHtml((p.code || '').slice(0, 260))}</pre>`
+                            }
+                            <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded bg-zinc-900/90 border border-zinc-700 text-[#f3b562] font-mono text-[10px] font-bold">${meta.badge}</span>
+                        </div>
+                        <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                            <div>
+                                <h4 class="font-bold text-sm text-white truncate">${escapeHtml(p.title)}</h4>
+                                <p class="text-xs text-zinc-400 mt-1 line-clamp-2">${escapeHtml(p.description)}</p>
+                            </div>
+                            <div class="flex items-center justify-between pt-2 border-t border-zinc-800/70 text-xs">
+                                <span class="text-rose-400 font-semibold flex items-center gap-1">
+                                    <i data-lucide="heart" class="w-3.5 h-3.5 fill-rose-400"></i> ${p.likes}
+                                </span>
+                                <button onclick="remixPost('${p.id}')" class="text-[#f3b562] hover:underline font-semibold flex items-center gap-1">
+                                    <i data-lucide="git-fork" class="w-3.5 h-3.5"></i> Stüdyoda Aç
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function switchProfileTab(tab) {
+            activeProfileTab = tab;
+            ['mine', 'liked'].forEach(t => {
+                const btn = document.getElementById(`ptab-${t}`);
+                if (t === tab) {
+                    btn.classList.add('bg-zinc-800', 'text-white', 'border-zinc-700/70');
+                    btn.classList.remove('text-zinc-400', 'border-transparent');
+                } else {
+                    btn.classList.remove('bg-zinc-800', 'text-white', 'border-zinc-700/70');
+                    btn.classList.add('text-zinc-400', 'border-transparent');
+                }
+            });
+            renderProfile();
+        }
+
+        function selectAvatarColor(hex) {
+            selectedEditColor = hex;
+            document.getElementById('profile-avatar-box').style.backgroundColor = hex;
+        }
+
+        function toggleProfileEdit(show) {
+            const editBox = document.getElementById('profile-info-edit');
+            editBox.classList.toggle('hidden', !show);
+            if (show) {
+                const u = appState.user;
+                const s = u.socials || {};
+                selectedEditColor = u.avatarColor || '#f3b562';
+                document.getElementById('edit-display-name').value = u.displayName || '';
+                document.getElementById('edit-username').value = u.username || '';
+                document.getElementById('edit-role').value = u.role || '';
+                document.getElementById('edit-bio').value = u.bio || '';
+                document.getElementById('edit-instagram').value = s.instagram || '';
+                document.getElementById('edit-github').value = s.github || '';
+                document.getElementById('edit-twitter').value = s.twitter || '';
+                document.getElementById('edit-website').value = s.website || '';
+                lucide.createIcons();
+            }
+        }
+
+        function saveProfileDetails() {
+            const oldUsername = appState.user.username;
+            const dn = document.getElementById('edit-display-name').value.trim();
+            const un = document.getElementById('edit-username').value.trim().replace(/[^a-zA-Z0-9_]/g, '').toLowerCase();
+            const role = document.getElementById('edit-role').value.trim();
+            const bio = document.getElementById('edit-bio').value.trim();
+
+            if (dn) appState.user.displayName = dn;
+            if (un) appState.user.username = un;
+            appState.user.role = role || 'Geliştirici';
+            appState.user.bio = bio;
+            appState.user.avatarColor = selectedEditColor;
+            appState.user.socials = {
+                instagram: document.getElementById('edit-instagram').value.trim().replace(/^@/, ''),
+                github: document.getElementById('edit-github').value.trim().replace(/^@/, ''),
+                twitter: document.getElementById('edit-twitter').value.trim().replace(/^@/, ''),
+                website: document.getElementById('edit-website').value.trim()
+            };
+
+            // Kullanıcının daha önce yayınladığı projeleri de yeni profil bilgileriyle güncelle
+            appState.posts.forEach(p => {
+                if (p.author === oldUsername) {
+                    p.author = appState.user.username;
+                    p.authorName = appState.user.displayName;
+                    p.authorRole = appState.user.role;
+                    p.authorColor = appState.user.avatarColor;
+                    p.authorSocials = { ...appState.user.socials };
+                }
+            });
+
+            saveAppState();
+            toggleProfileEdit(false);
+            renderProfile();
+            renderFeed();
+            showToast('Profilin ve sosyal medya bağlantılarının tümü kaydedildi!');
+        }
+
+        // --- UYGULAMA BAŞLATMA ---
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            syncEditorTextarea();
+            renderFeed();
+            renderProfile();
+
+            // Sınırsız kaydırma (Infinite Scroll) dinleyicisi
+            const feedContainer = document.getElementById('feed-list');
+            if (feedContainer) {
+                feedContainer.addEventListener('scroll', () => {
+                    if (feedContainer.scrollTop + feedContainer.clientHeight >= feedContainer.scrollHeight - feedContainer.clientHeight * 1.2) {
+                        appendMorePostsIfNeeded();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
